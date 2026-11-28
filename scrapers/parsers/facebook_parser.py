@@ -34,8 +34,8 @@ def download_cover_image(img_url: str, event_id: str) -> Optional[str]:
         filename = f"fb_{event_id}_{url_hash}.jpg"
         relative_path = f"events/covers/{filename}"
 
-        public_covers_dir = "/root/brno-events/public/storage/events/covers"
-        storage_covers_dir = "/root/brno-events/storage/app/public/events/covers"
+        public_covers_dir = "/root/Projects/brno-events/public/storage/events/covers"
+        storage_covers_dir = "/root/Projects/brno-events/storage/app/public/events/covers"
         os.makedirs(public_covers_dir, exist_ok=True)
         os.makedirs(storage_covers_dir, exist_ok=True)
 

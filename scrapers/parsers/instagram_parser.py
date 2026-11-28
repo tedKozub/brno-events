@@ -394,7 +394,7 @@ def extract_event_from_caption(caption: str, base_url: str) -> Optional[Dict[str
 
 async def scrape_instagram_profile_async(
     username_or_url: str,
-    output_dir: str = "/root/brno-events/public/storage/events/covers",
+    output_dir: str = "/root/Projects/brno-events/public/storage/events/covers",
     limit: int = 10,
 ) -> List[Dict[str, Any]]:
     """Scrapes Instagram profile posts and posters via the public embed viewport."""
