@@ -18,6 +18,7 @@ class Event extends Model
     protected $fillable = [
         'organization_id',
         'venue_id',
+        'venue_match_method',
         'category_id',
         'title',
         'slug',

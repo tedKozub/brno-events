@@ -465,12 +465,22 @@ def extract_venue_and_address(text: str, default_venue: str = "Brno") -> Tuple[s
     cleaned = clean_emoji(text)
     lower = cleaned.lower()
 
-    # 1. Search for explicit known venues
-    for v in KNOWN_VENUES:
+    # 1. Search for explicit known venues (Single Source of Truth from config/venues.yaml, sorted by specificity DESC)
+    try:
+        from venue_registry import get_known_venues_for_matcher
+        yaml_venues = get_known_venues_for_matcher()
+    except Exception:
+        yaml_venues = []
+
+    for v in (yaml_venues + KNOWN_VENUES):
         for kw in v['keywords']:
-            # Use word boundaries for exact match
             pattern = r'\b' + re.escape(kw) + r'\b'
             if re.search(pattern, lower):
+                raw_stripped = text.strip()
+                # If input is already a specific single-line location with a sub-location prefix (e.g. clinic/department),
+                # preserve the exact wording while still returning the canonical address.
+                if "\n" not in raw_stripped and len(raw_stripped) <= 90 and len(raw_stripped) > len(kw) + 15:
+                    return clean_emoji(raw_stripped), v.get('address')
                 display = f"{v['name']}, {v['address']}" if v['address'] else v['name']
                 return display, v.get('address')
 

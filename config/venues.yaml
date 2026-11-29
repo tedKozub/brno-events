@@ -1,0 +1,680 @@
+# Single Source of Truth for Brno Venues, Coordinates, Specificity Tiers, and Aliases
+# Used by:
+#   - PHP: php artisan venues:seed-aliases (SeedVenueAliasesCommand)
+#   - PHP: VenueResolverService (specificity-tiered matching)
+#   - Python: scrapers/venue_registry.py (KNOWN_VENUES + Gemini prompt context)
+#
+# Specificity tiers:
+#   3 = Specific building, detached faculty, club, cultural venue, or coworking space
+#   2 = Multi-faculty campus or main university complex
+#   1 = Generic university / rectorate fallback
+
+venues:
+  # --- Detached Faculties & Specific University Buildings (Tier 3) ---
+  - slug: frrms-mendelu-budova-z
+    name: "FRRMS MENDELU (Budova Z)"
+    address: "třída Generála Píky 2005/7"
+    city: "Brno"
+    latitude: 49.2181157
+    longitude: 16.6144387
+    place_type: faculty
+    specificity: 3
+    university: MENDELU
+    prompt_hint: "FRRMS MENDELU (Budova Z) = Fakulta regionálního rozvoje a mezinárodních studií (třída Generála Píky 2005/7, Brno – Budova Z, Atrium Oáza, S-klub)"
+    aliases:
+      - "frrms"
+      - "frrms mendelu"
+      - "fakulta regionálního rozvoje"
+      - "fakulta regionálního rozvoje a mezinárodních studií"
+      - "budova z"
+      - "budova z mendelu"
+      - "třída generála píky 2005/7"
+      - "třída generála píky 7"
+      - "generála píky 7"
+      - "s-klub mendelu"
+      - "atrium oáza"
+
+  - slug: fit-vut-bozetechova
+    name: "FIT VUT"
+    address: "Božetěchova 1/2"
+    city: "Brno"
+    latitude: 49.2268
+    longitude: 16.5969
+    place_type: faculty
+    specificity: 3
+    university: VUT
+    prompt_hint: "FIT VUT = Fakulta informačních technologií (Božetěchova 1/2, Brno – Starý pivovar, U Kachničky)"
+    aliases:
+      - "fit"
+      - "fit vut"
+      - "fakulta informačních technologií"
+      - "božetěchova"
+      - "božetěchova 1/2"
+      - "kachnička"
+      - "u kachničky"
+      - "starý pivovar božetěchova"
+      - "aula fit"
+
+  - slug: fekt-vut-technicka
+    name: "FEKT VUT"
+    address: "Technická 12"
+    city: "Brno"
+    latitude: 49.2263
+    longitude: 16.5742
+    place_type: faculty
+    specificity: 3
+    university: VUT
+    prompt_hint: "FEKT VUT = Fakulta elektrotechniky a komunikačních technologií (Technická 12, Brno – Aula profesora Braunera)"
+    aliases:
+      - "fekt"
+      - "fekt vut"
+      - "fakulta elektrotechniky a komunikačních technologií"
+      - "technická 12"
+      - "aula profesora braunera"
+      - "aula prof. braunera"
+
+  - slug: fsi-vut-technicka
+    name: "FSI VUT"
+    address: "Technická 2896/2"
+    city: "Brno"
+    latitude: 49.2241
+    longitude: 16.5786
+    place_type: faculty
+    specificity: 3
+    university: VUT
+    prompt_hint: "FSI VUT = Fakulta strojního inženýrství (Technická 2, Brno – Aula Q)"
+    aliases:
+      - "fsi"
+      - "fsi vut"
+      - "fakulta strojního inženýrství"
+      - "technická 2"
+      - "technická 2896/2"
+      - "aula q fsi"
+
+  - slug: fast-vut-veveri
+    name: "Fakulta stavební VUT (FAST)"
+    address: "Veveří 331/95"
+    city: "Brno"
+    latitude: 49.2062
+    longitude: 16.5938
+    place_type: faculty
+    specificity: 3
+    university: VUT
+    prompt_hint: "FAST VUT = Fakulta stavební (Veveří 95 / Žižkova 17, Brno)"
+    aliases:
+      - "fast vut"
+      - "fakulta stavební vut"
+      - "veveří 95"
+      - "žižkova 17"
+
+  - slug: fi-muni-botanicka
+    name: "Fakulta informatiky MUNI"
+    address: "Botanická 68a"
+    city: "Brno"
+    latitude: 49.2099
+    longitude: 16.6041
+    place_type: faculty
+    specificity: 3
+    university: MUNI
+    prompt_hint: "FI MU = Fakulta informatiky (Botanická 68a, Brno)"
+    aliases:
+      - "fi muni"
+      - "fi mu"
+      - "fakulta informatiky"
+      - "botanická 68"
+      - "botanická 68a"
+      - "aula fi muni"
+      - "cerit-sp"
+
+  - slug: prf-muni-kotlarska
+    name: "Přírodovědecká fakulta MUNI"
+    address: "Kotlářská 2"
+    city: "Brno"
+    latitude: 49.2052
+    longitude: 16.5982
+    place_type: faculty
+    specificity: 3
+    university: MUNI
+    prompt_hint: "PřF MU (Kotlářská) = Přírodovědecká fakulta (Kotlářská 2, Brno)"
+    aliases:
+      - "přf muni"
+      - "prf muni"
+      - "přírodovědecká fakulta kotlářská"
+      - "kotlářská 2"
+      - "kotlářská"
+      - "aula přf muni"
+
+  - slug: fss-muni-jostova
+    name: "Fakulta sociálních studií MUNI"
+    address: "Joštova 10"
+    city: "Brno"
+    latitude: 49.1973
+    longitude: 16.6047
+    place_type: faculty
+    specificity: 3
+    university: MUNI
+    prompt_hint: "FSS MU = Fakulta sociálních studií (Joštova 10, Brno)"
+    aliases:
+      - "fss"
+      - "fss muni"
+      - "fss mu"
+      - "fakulta sociálních studií"
+      - "joštova 10"
+      - "joštova"
+      - "aula fss"
+
+  - slug: ff-muni-arne-novaka
+    name: "Filozofická fakulta MUNI"
+    address: "Arne Nováka 1/1"
+    city: "Brno"
+    latitude: 49.2001
+    longitude: 16.5986
+    place_type: faculty
+    specificity: 3
+    university: MUNI
+    prompt_hint: "FF MU = Filozofická fakulta (Arne Nováka 1, Brno)"
+    aliases:
+      - "ff muni"
+      - "ff mu"
+      - "filozofická fakulta"
+      - "arne nováka"
+      - "arne nováka 1"
+      - "arne nováka 1/1"
+      - "arna nováka"
+      - "arna nováka 1"
+      - "arna nováka 1/1"
+
+  - slug: law-muni-veveri
+    name: "Právnická fakulta MUNI"
+    address: "Veveří 70"
+    city: "Brno"
+    latitude: 49.2057
+    longitude: 16.5941
+    place_type: faculty
+    specificity: 3
+    university: MUNI
+    prompt_hint: "PrF MU = Právnická fakulta (Veveří 70, Brno)"
+    aliases:
+      - "právnická fakulta"
+      - "law muni"
+      - "veveří 70"
+      - "aula právnické fakulty"
+
+  - slug: econ-muni-lipova
+    name: "Ekonomicko-správní fakulta MUNI"
+    address: "Lipová 41a"
+    city: "Brno"
+    latitude: 49.1942
+    longitude: 16.5746
+    place_type: faculty
+    specificity: 3
+    university: MUNI
+    prompt_hint: "ESF MU = Ekonomicko-správní fakulta (Lipová 41a, Brno)"
+    aliases:
+      - "esf muni"
+      - "esf mu"
+      - "econ muni"
+      - "ekonomicko-správní fakulta"
+      - "lipová 41a"
+      - "lipová"
+
+  - slug: pdf-muni-porici
+    name: "Pedagogická fakulta MUNI"
+    address: "Poříčí 7/9"
+    city: "Brno"
+    latitude: 49.1872
+    longitude: 16.596
+    place_type: faculty
+    specificity: 3
+    university: MUNI
+    prompt_hint: "PdF MU = Pedagogická fakulta (Poříčí 7/9, Brno)"
+    aliases:
+      - "pdf muni"
+      - "pedagogická fakulta"
+      - "poříčí 7/9"
+      - "poříčí 9"
+      - "poříčí 7"
+      - "poříčí 31"
+      - "poříčí"
+
+  - slug: rektorat-muni
+    name: "Rektorát Masarykovy univerzity"
+    address: "Žerotínovo náměstí 617/9"
+    city: "Brno"
+    latitude: 49.1985
+    longitude: 16.6053
+    place_type: faculty
+    specificity: 2
+    university: MUNI
+    prompt_hint: "Rektorát MU = Žerotínovo náměstí 9, Brno"
+    aliases:
+      - "rektorát muni"
+      - "rektorát mu"
+      - "žerotínovo náměstí 9"
+      - "kounicův palác"
+
+  # --- University Campuses (Tier 2) ---
+  - slug: kampus-bohunice
+    name: "Univerzitní kampus Bohunice"
+    address: "Kamenice 5"
+    city: "Brno"
+    latitude: 49.1772
+    longitude: 16.5684
+    place_type: campus
+    specificity: 2
+    university: MUNI
+    prompt_hint: "UKB = Univerzitní kampus Bohunice (Kamenice 5, Brno – budovy A1-A35, B22, B11, CEITEC, SIMU, LF MU, PřF MU, FSpS MU)"
+    aliases:
+      - "ukb"
+      - "kampus bohunice"
+      - "univerzitní kampus bohunice"
+      - "bohunický kampus"
+      - "recepce ukb"
+      - "vstup ukb"
+      - "hlavní vstup ukb"
+      - "kampus muni"
+      - "kamenice"
+      - "kamenice 5"
+      - "b22"
+      - "b11"
+      - "b11/"
+      - "simu"
+      - "simu ukb"
+      - "simulační centrum"
+      - "fn bohunice"
+      - "ceitec ukb"
+      - "ceitec bohunice"
+      - "ceitec muni"
+      - "biocev bohunice"
+      - "přírodovědecká fakulta bohunice"
+      - "lékařská fakulta bohunice"
+      - "lf muni"
+      - "fsps muni"
+      - "fakulta sportovních studií"
+
+  - slug: areal-mendelu-zemedelska
+    name: "Areál MENDELU"
+    address: "Zemědělská 1"
+    city: "Brno"
+    latitude: 49.2104
+    longitude: 16.6166
+    place_type: campus
+    specificity: 2
+    university: MENDELU
+    prompt_hint: "MENDELU (hlavní areál) = Areál Mendelovy univerzity (Zemědělská 1, Brno – PEF, AF, LDF)"
+    aliases:
+      - "mendelu"
+      - "areál mendelu"
+      - "kampus mendelu"
+      - "zemědělská 1"
+      - "zemědělská"
+      - "provozně ekonomická fakulta mendelu"
+      - "pef mendelu"
+      - "agronomická fakulta mendelu"
+      - "af mendelu"
+      - "lesnická a dřevařská fakulta"
+      - "ldf mendelu"
+
+  - slug: kampus-vetuni-palackeho
+    name: "Kampus VETUNI Palackého"
+    address: "Palackého tř. 1946/1"
+    city: "Brno"
+    latitude: 49.2178
+    longitude: 16.5986
+    place_type: campus
+    specificity: 2
+    university: VETUNI
+    prompt_hint: "VETUNI = Veterinární univerzita (Palackého tř. 1946/1, Brno)"
+    aliases:
+      - "vetuni"
+      - "veterinární univerzita"
+      - "palackého tř. 1946/1"
+      - "palackého třída 1"
+      - "areál vetuni"
+
+  - slug: kasarna-cerna-pole-unob
+    name: "Kasárna Černá Pole / UNOB"
+    address: "Tř. Generála Píky 229/7"
+    city: "Brno"
+    latitude: 49.2132
+    longitude: 16.6185
+    place_type: campus
+    specificity: 2
+    university: UNOB
+    prompt_hint: "UNOB = Univerzita obrany v Brně (Kasárna Černá Pole / Tř. Generála Píky 229/7 nebo Kounicova 65)"
+    aliases:
+      - "kasárna černá pole"
+      - "univerzita obrany"
+      - "unob"
+      - "tř. generála píky 229/7"
+      - "šumavská"
+
+  # --- Dormitories, Clubs, Coworking, Cultural & Public Venues (Tier 3) ---
+  - slug: clubco-vlnena
+    name: "Clubco Vlněna"
+    address: "Přízova 5"
+    city: "Brno"
+    latitude: 49.1896
+    longitude: 16.6174
+    place_type: coworking
+    specificity: 3
+    prompt_hint: "Clubco = Clubco Vlněna (Přízova 5, Brno)"
+    aliases:
+      - "clubco"
+      - "clubco vlněna"
+      - "vlněna clubco"
+      - "vlněna"
+      - "přízova 5"
+      - "přízova"
+
+  - slug: fleda-club
+    name: "Fléda Club"
+    address: "Štefánikova 24"
+    city: "Brno"
+    latitude: 49.2096
+    longitude: 16.6033
+    place_type: club
+    specificity: 3
+    aliases:
+      - "fléda"
+      - "fleda club"
+      - "fleda music club"
+      - "štefánikova 24"
+
+  - slug: artbar-druhy-pad
+    name: "ArtBar Druhý Pád"
+    address: "Štefánikova 1"
+    city: "Brno"
+    latitude: 49.2062
+    longitude: 16.6042
+    place_type: club
+    specificity: 3
+    aliases:
+      - "artbar"
+      - "artbar druhý pád"
+      - "druhý pád"
+      - "štefánikova 1"
+
+  - slug: koleje-vinarska
+    name: "Koleje Vinařská – Menza & Klub"
+    address: "Vinařská 5"
+    city: "Brno"
+    latitude: 49.1931
+    longitude: 16.5815
+    place_type: other
+    specificity: 3
+    aliases:
+      - "vinařská"
+      - "koleje vinařská"
+      - "menza vinařská"
+      - "vinařská 5"
+
+  - slug: koleje-ppv
+    name: "Koleje Pod Palackého vrchem (PPV)"
+    address: "Kolejní 2"
+    city: "Brno"
+    latitude: 49.2291
+    longitude: 16.575
+    place_type: other
+    specificity: 3
+    aliases:
+      - "palackého vrchem"
+      - "kolejní 2"
+      - "ppv"
+      - "koleje ppv"
+      - "menza ppv"
+
+  - slug: univerzitni-kino-scala
+    name: "Univerzitní kino Scala"
+    address: "Moravské nám. 3"
+    city: "Brno"
+    latitude: 49.1983
+    longitude: 16.6074
+    place_type: culture
+    specificity: 3
+    aliases:
+      - "scala"
+      - "kino scala"
+      - "univerzitní kino scala"
+      - "moravské nám. 3"
+      - "moravské náměstí 3"
+
+  - slug: kc-babylon
+    name: "KC Babylon"
+    address: "Kounicova 20"
+    city: "Brno"
+    latitude: 49.2018
+    longitude: 16.6006
+    place_type: culture
+    specificity: 3
+    aliases:
+      - "babylon"
+      - "kc babylon"
+      - "kounicova 20"
+
+  - slug: koma-lounge-bar
+    name: "Koma Lounge & Bar"
+    address: "Kounicova 42"
+    city: "Brno"
+    latitude: 49.204
+    longitude: 16.5985
+    place_type: club
+    specificity: 3
+    aliases:
+      - "koma"
+      - "koma lounge"
+      - "koma bar"
+      - "kounicova 42"
+
+  - slug: cafe-morgal
+    name: "Café Morgal"
+    address: "Moravské náměstí 1a"
+    city: "Brno"
+    latitude: 49.1979
+    longitude: 16.6079
+    place_type: cafe
+    specificity: 3
+    aliases:
+      - "morgal"
+      - "café morgal"
+      - "moravské náměstí 1a"
+      - "místodržitelský palác"
+
+  - slug: skautsky-institut-brno
+    name: "Skautský institut v Brně"
+    address: "Moravské náměstí 12"
+    city: "Brno"
+    latitude: 49.199656
+    longitude: 16.60577
+    place_type: culture
+    specificity: 3
+    aliases:
+      - "skautský institut"
+      - "moravské náměstí 12"
+
+  - slug: kabinet-muz
+    name: "Kabinet MÚZ"
+    address: "Sukova 4"
+    city: "Brno"
+    latitude: 49.1957
+    longitude: 16.6119
+    place_type: club
+    specificity: 3
+    aliases:
+      - "kabinet múz"
+      - "sukova 4"
+
+  - slug: music-lab
+    name: "Music Lab"
+    address: "Opletalova 1"
+    city: "Brno"
+    latitude: 49.1975
+    longitude: 16.6068
+    place_type: club
+    specificity: 3
+    aliases:
+      - "music lab"
+      - "opletalova 1"
+
+  - slug: kavarna-trojka
+    name: "Kavárna Trojka"
+    address: "Dominikánská 9"
+    city: "Brno"
+    latitude: 49.1938
+    longitude: 16.6063
+    place_type: cafe
+    specificity: 3
+    aliases:
+      - "kavárna trojka"
+      - "trojka"
+      - "dům pánů z kunštátu"
+      - "dominikánská 9"
+
+  - slug: klub-selepka
+    name: "Klub Šelepka"
+    address: "Šelepova 1"
+    city: "Brno"
+    latitude: 49.2139
+    longitude: 16.5916
+    place_type: club
+    specificity: 3
+    aliases:
+      - "šelepka"
+      - "klub šelepka"
+      - "šelepova 1"
+
+  - slug: sono-music-club
+    name: "Sono Music Club"
+    address: "Veveří 113"
+    city: "Brno"
+    latitude: 49.2096
+    longitude: 16.5898
+    place_type: club
+    specificity: 3
+    aliases:
+      - "sono"
+      - "sono centrum"
+      - "sono music club"
+      - "veveří 113"
+
+  - slug: perpetuum-club
+    name: "Perpetuum Club"
+    address: "Rooseveltova 9"
+    city: "Brno"
+    latitude: 49.1963
+    longitude: 16.6118
+    place_type: club
+    specificity: 3
+    aliases:
+      - "perpetuum"
+      - "perpetuum club"
+      - "rooseveltova 9"
+
+  - slug: maison-club-lounge
+    name: "Maison Club & Lounge"
+    address: "Běhounská 9"
+    city: "Brno"
+    latitude: 49.1962
+    longitude: 16.6089
+    place_type: club
+    specificity: 3
+    aliases:
+      - "maison"
+      - "maison club"
+      - "běhounská 9"
+
+  - slug: otevrena-zahrada
+    name: "Otevřená zahrada"
+    address: "Údolní 33"
+    city: "Brno"
+    latitude: 49.1971
+    longitude: 16.5973
+    place_type: culture
+    specificity: 3
+    aliases:
+      - "otevřená zahrada"
+      - "údolní 33"
+      - "nadace partnerství"
+
+  - slug: impact-hub-brno
+    name: "Impact Hub Brno"
+    address: "Cyrilská 7"
+    city: "Brno"
+    latitude: 49.1912
+    longitude: 16.6201
+    place_type: coworking
+    specificity: 3
+    aliases:
+      - "impact hub"
+      - "impact hub brno"
+      - "cyrilská 7"
+
+  - slug: park-luzanky
+    name: "Park Lužánky"
+    address: "Lidická"
+    city: "Brno"
+    latitude: 49.2065
+    longitude: 16.611
+    place_type: other
+    specificity: 3
+    aliases:
+      - "lužánky"
+      - "park lužánky"
+      - "středisko volného času lužánky"
+      - "svč lužánky"
+
+  - slug: nova-radnice
+    name: "Nová radnice"
+    address: "Dominikánské náměstí 1"
+    city: "Brno"
+    latitude: 49.1937
+    longitude: 16.6066
+    place_type: culture
+    specificity: 3
+    aliases:
+      - "nová radnice"
+      - "dominikánské náměstí 1"
+      - "sněmovní sál"
+      - "křížová chodba"
+
+  - slug: mzk-kounicova
+    name: "Moravská zemská knihovna (MZK)"
+    address: "Kounicova 65a"
+    city: "Brno"
+    latitude: 49.2085
+    longitude: 16.5935
+    place_type: library
+    specificity: 3
+    aliases:
+      - "moravská zemská knihovna"
+      - "mzk"
+      - "kounicova 65a"
+
+  - slug: hvezdarna-brno
+    name: "Hvězdárna a planetárium Brno"
+    address: "Kraví hora 2/522"
+    city: "Brno"
+    latitude: 49.2044
+    longitude: 16.5833
+    place_type: culture
+    specificity: 3
+    aliases:
+      - "hvězdárna a planetárium brno"
+      - "hvězdárna brno"
+      - "digitárium"
+      - "kraví hora 2"
+
+  - slug: fn-u-sv-anny
+    name: "Fakultní nemocnice u sv. Anny"
+    address: "Pekařská 664/53"
+    city: "Brno"
+    latitude: 49.1913
+    longitude: 16.5985
+    place_type: other
+    specificity: 3
+    aliases:
+      - "fn u sv. anny"
+      - "fakultní nemocnice u sv. anny"
+      - "pekařská 53"
+      - "sv. anna"
+      - "nemocnice u svaté anny"

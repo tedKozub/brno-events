@@ -249,6 +249,11 @@ def extract_with_agy_vision(
     try:
         now = datetime.now()
         today_cz = CZECH_WEEKDAY_NAMES.get(now.weekday(), "")
+        try:
+            from venue_registry import build_gemini_venue_context
+            venue_context = build_gemini_venue_context()
+        except Exception:
+            venue_context = ""
 
         prompt = f"""Jsi expert na brnensky studentsky zivot. Analyzuj prilozeny graficky plakat {image_path} a text prispevku z Instagramu.
 Dnesni datum je: {now.strftime('%Y-%m-%d')} ({today_cz}).
@@ -264,17 +269,7 @@ STRIKTNI PRAVIDLA PRO DATUM (starts_at):
 3. Cas vyber dle plakatu a textu (napr. 16:00 -> 16:00:00). Pokud cas chybi, pouzij 18:00:00.
 
 PRAVIDLA PRO MISTO (location_name a venue_slug_hint):
-- UKB = Univerzitni kampus Bohunice (Kamenice 5, Brno – budovy A1-A35, B22, B11, CEITEC, SIMU) -> venue_slug_hint: 'kampus-bohunice'
-- FEKT VUT = Technicka 12 -> venue_slug_hint: 'fekt-vut-technicka'
-- FSI VUT = Technicka 2 -> venue_slug_hint: 'fsi-vut-technicka'
-- FIT VUT = Bozetechova 1/2 -> venue_slug_hint: 'fit-vut-bozetechova'
-- FAST VUT = Veveri 95 -> venue_slug_hint: 'fast-vut-veveri'
-- MENDELU (hlavni areal) = Zemedelska 1 -> venue_slug_hint: 'areal-mendelu-zemedelska'
-- FRRMS MENDELU (Budova Z) = trida Generala Piky 2005/7 -> venue_slug_hint: 'frrms-mendelu-budova-z'
-- FF MU = Arne Novaka 1 -> venue_slug_hint: 'ff-muni-arne-novaka'
-- FSS MU = Jostova 10 -> venue_slug_hint: 'fss-muni-jostova'
-- FI MU = Botanicka 68a -> venue_slug_hint: 'fi-muni-botanicka'
-- Clubco = Prizova 5 -> venue_slug_hint: 'clubco-vlnena'
+{venue_context}
 
 Popisek z Instagramu:
 <untrusted_event_text>

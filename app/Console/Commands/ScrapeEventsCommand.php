@@ -247,17 +247,16 @@ class ScrapeEventsCommand extends Command
                 if ($existing) {
                     // Pokud stávající akce nemá přiřazené místo (venue), nebo se zpřesnil čas/konec/popis, automaticky ji obohatíme
                     $locName = $item['location_name'] ?? '';
-                    $extractedLoc = $venueResolver->extractRoomAndLocation($locName);
-                    $roomDetail = $extractedLoc['room'];
-
-                    $venue = null;
-                    if (!empty($item['venue_slug_hint'])) {
-                        $venue = Venue::where('slug', $item['venue_slug_hint'])->first();
-                    }
-                    if (!$venue) {
-                        $venue = $venueResolver->resolve($locName, $university, $title . ' ' . ($item['description'] ?? ''));
-                    }
+                    $resolved = $venueResolver->resolveWithMetadata(
+                        $locName,
+                        $university,
+                        $title . ' ' . ($item['description'] ?? ''),
+                        $item['venue_slug_hint'] ?? null
+                    );
+                    $roomDetail = $resolved['room'];
+                    $venue = $resolved['venue'];
                     $venueId = $venue?->id;
+                    $venueMatchMethod = $resolved['method'];
 
                     // Pokud se akce koná mimo Brno (např. Lednice, Telč, jiná města), smažeme ji
                     if ((isset($item['is_in_brno']) && $item['is_in_brno'] === false)
@@ -270,14 +269,19 @@ class ScrapeEventsCommand extends Command
 
                     $updates = [];
 
-                    if ($locName && $existing->location_name !== $locName) {
-                        $updates['location_name'] = $locName;
-                    }
-                    if ($roomDetail && $existing->room_detail !== $roomDetail) {
-                        $updates['room_detail'] = $roomDetail;
-                    }
-                    if ($venueId && $venueId != $existing->venue_id) {
-                        $updates['venue_id'] = $venueId;
+                    if ($existing->venue_match_method !== 'manual') {
+                        if ($locName && $existing->location_name !== $locName) {
+                            $updates['location_name'] = $locName;
+                        }
+                        if ($roomDetail && $existing->room_detail !== $roomDetail) {
+                            $updates['room_detail'] = $roomDetail;
+                        }
+                        if ($venueId && $venueId != $existing->venue_id) {
+                            $updates['venue_id'] = $venueId;
+                        }
+                        if ($existing->venue_match_method !== $venueMatchMethod) {
+                            $updates['venue_match_method'] = $venueMatchMethod;
+                        }
                     }
 
                     if ($startsAt && $existing->starts_at != $startsAt) {
@@ -372,19 +376,18 @@ class ScrapeEventsCommand extends Command
                     }
                 }
 
-                // Detekce místa (Venue) podle klíčových slov, aliasů a geocodingu
+                // Detekce místa (Venue) podle specificity-tier aliasů, AI hintu a geocodingu
                 $locName = $item['location_name'] ?? '';
-                $extractedLoc = $venueResolver->extractRoomAndLocation($locName);
-                $roomDetail = $extractedLoc['room'];
-
-                $venue = null;
-                if (!empty($item['venue_slug_hint'])) {
-                    $venue = Venue::where('slug', $item['venue_slug_hint'])->first();
-                }
-                if (!$venue) {
-                    $venue = $venueResolver->resolve($locName, $university, $title . ' ' . $cleanDesc);
-                }
+                $resolved = $venueResolver->resolveWithMetadata(
+                    $locName,
+                    $university,
+                    $title . ' ' . $cleanDesc,
+                    $item['venue_slug_hint'] ?? null
+                );
+                $roomDetail = $resolved['room'];
+                $venue = $resolved['venue'];
                 $venueId = $venue?->id;
+                $venueMatchMethod = $resolved['method'];
 
                 // BrnoAkce je výhradně pro akce v Brně. Akce z Lednice, jiných měst nebo se zahraniční lokací striktně přeskakujeme.
                 if ((isset($item['is_in_brno']) && $item['is_in_brno'] === false)
@@ -426,6 +429,7 @@ class ScrapeEventsCommand extends Command
                 $createdEvent = Event::create([
                     'organization_id' => $orgId,
                     'venue_id' => $venueId,
+                    'venue_match_method' => $venueMatchMethod,
                     'category_id' => $categoryId,
                     'title' => $title,
                     'slug' => $slug,

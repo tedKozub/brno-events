@@ -30,6 +30,12 @@ class VenueResolverService
     protected static ?array $aliasDictionary = null;
 
     /**
+     * Lokální in-memory cache specificity tierů (3 = budova/klub/fakulta, 2 = kampus/areál, 1 = obecný fallback).
+     * @var array<int, int> [venue_id => specificity]
+     */
+    protected static ?array $venueSpecificityMap = null;
+
+    /**
      * Poslední čas volání geocoding API pro dodržení OSM rate-limitu (1.5 sekundy).
      */
     protected static float $lastGeocodeTime = 0.0;
@@ -108,10 +114,12 @@ class VenueResolverService
         }
 
         $dict = [];
+        $specificityMap = [];
 
         // 1. Primární názvy venues a adresy
-        $venues = Venue::all(['id', 'name', 'address', 'slug']);
+        $venues = Venue::all(['id', 'name', 'address', 'slug', 'specificity']);
         foreach ($venues as $venue) {
+            $specificityMap[$venue->id] = (int) ($venue->specificity ?? 2);
             $dict[$this->normalizeText($venue->name)] = $venue->id;
             $dict[$venue->slug] = $venue->id;
             if ($venue->address) {
@@ -119,7 +127,11 @@ class VenueResolverService
                 // Bez čísla popisného nebo orientačního
                 $streetOnly = preg_replace('/\s*\d+.*$/u', '', $venue->address);
                 if (mb_strlen($streetOnly) >= 5) {
-                    $dict[$this->normalizeText($streetOnly)] = $venue->id;
+                    $normStreet = $this->normalizeText($streetOnly);
+                    // Ulice bez čísla nepřebíjí specifičtější záznam na téže ulici
+                    if (!isset($dict[$normStreet]) || $specificityMap[$venue->id] > ($specificityMap[$dict[$normStreet]] ?? 0)) {
+                        $dict[$normStreet] = $venue->id;
+                    }
                 }
             }
         }
@@ -131,6 +143,7 @@ class VenueResolverService
         }
 
         self::$aliasDictionary = $dict;
+        self::$venueSpecificityMap = $specificityMap;
         return self::$aliasDictionary;
     }
 
@@ -140,10 +153,11 @@ class VenueResolverService
     public static function flushDictionary(): void
     {
         self::$aliasDictionary = null;
+        self::$venueSpecificityMap = null;
     }
 
     /**
-     * Hlavní metoda pro nalezení nebo vytvoření Venue.
+     * Hlavní metoda pro nalezení nebo vytvoření Venue (zpětně kompatibilní wrapper).
      *
      * @param string|null $rawLocation Surový text lokace (např. ze scraperu)
      * @param string|null $university Zkratka univerzity (MUNI, VUT, MENDELU, VETUNI, UNOB)
@@ -152,75 +166,107 @@ class VenueResolverService
      */
     public function resolve(?string $rawLocation, ?string $university = null, ?string $contextText = null): ?Venue
     {
-        if (empty($rawLocation) && empty($contextText)) {
-            return null;
-        }
+        return $this->resolveWithMetadata($rawLocation, $university, $contextText)['venue'];
+    }
 
-        $combined = trim(($rawLocation ?? '') . ' ' . ($contextText ?? ''));
-        $normCombined = $this->normalizeText($combined);
+    /**
+     * Kompletní rozhodovací kaskáda vracející přiřazené Venue, metodu shody a extrahovanou místnost.
+     *
+     * @return array{venue: ?Venue, method: string, room: ?string}
+     */
+    public function resolveWithMetadata(
+        ?string $rawLocation,
+        ?string $university = null,
+        ?string $contextText = null,
+        ?string $venueSlugHint = null
+    ): array {
+        $extracted = $this->extractRoomAndLocation($rawLocation);
+        $room = $extracted['room'];
+        $cleanLoc = $extracted['clean_location'];
+
+        if (empty($rawLocation) && empty($contextText) && empty($venueSlugHint)) {
+            return ['venue' => null, 'method' => 'unresolved', 'room' => $room];
+        }
 
         // 1. Zkontrolujeme, zda se nejedná o místo mimo Brno (např. Lednice, Telč, Praha)
         if ($this->isExplicitlyOutsideBrno($rawLocation, $contextText)) {
-            return null;
+            return ['venue' => null, 'method' => 'outside_brno', 'room' => $room];
         }
 
-        // 2. Extrahujeme místnost a očistíme lokaci
-        $extracted = $this->extractRoomAndLocation($rawLocation);
-        $cleanLoc = $extracted['clean_location'];
-        $normClean = $this->normalizeText($cleanLoc);
-
-        // 2b. Odloučené budovy fakult: Budova Z / FRRMS MENDELU (třída Generála Píky 2005/7) má vždy přednost před Zemědělskou 1
-        if (preg_match('/\b(budov[aeu]\s+z|frrms|fakult[aey]\s+regionalniho\s+rozvoje)\b/u', $normCombined)) {
-            $frrms = Venue::where('slug', 'frrms-mendelu-budova-z')->first();
-            if ($frrms) {
-                return $frrms;
+        // 2. Validovaný AI / strukturovaný slug hint
+        if (!empty($venueSlugHint)) {
+            $hintedVenue = Venue::where('slug', trim($venueSlugHint))->first();
+            if ($hintedVenue) {
+                return ['venue' => $hintedVenue, 'method' => 'ai_hint', 'room' => $room];
             }
         }
+
+        $normRaw = $this->normalizeText($rawLocation ?? '');
+        $normClean = $this->normalizeText($cleanLoc);
+        $normCombined = $this->normalizeText(trim(($rawLocation ?? '') . ' ' . ($contextText ?? '')));
 
         $dictionary = $this->getAliasDictionary();
+        $specificityMap = self::$venueSpecificityMap ?? [];
 
         // 3. Stupeň A: Přesná shoda s aliasem nebo názvem (0ms)
-        if (isset($dictionary[$normClean])) {
-            return Venue::find($dictionary[$normClean]);
+        foreach ([$normRaw, $normClean] as $exactTarget) {
+            if (!empty($exactTarget) && isset($dictionary[$exactTarget])) {
+                return [
+                    'venue' => Venue::find($dictionary[$exactTarget]),
+                    'method' => 'exact',
+                    'room' => $room,
+                ];
+            }
         }
 
-        // 4. Stupeň B: Podřetězcová shoda v aliasovém slovníku
-        // Nejprve prohledáme samotnou očistěnou lokaci (normClean), poté doplňkový kontext (normCombined)
-        foreach ([$normClean, $normCombined] as $searchTarget) {
-            if (empty($searchTarget)) {
-                continue;
-            }
-            $matchedVenueId = null;
-            $longestMatchLen = 0;
+        // 4. Stupeň B: Hierarchická shoda v aliasovém slovníku (specificity tier DESC, alias length DESC)
+        // Hledáme nejprve nad surovou lokací (zachovává "budova Z", "B22", "Aula Q"), poté nad kontextem
+        $searchTargets = array_values(array_unique(array_filter([$normRaw, $normCombined])));
+
+        foreach ($searchTargets as $searchTarget) {
+            $bestVenueId = null;
+            $bestSpecificity = -1;
+            $bestLen = 0;
 
             foreach ($dictionary as $alias => $vId) {
                 $len = mb_strlen($alias);
                 if ($len < 3) {
-                    continue; // Zkratky kratší než 3 znaky ignorujeme pro volnou podřetězcovou shodu
+                    continue;
                 }
-                if ($len > $longestMatchLen) {
-                    $matched = false;
-                    if ($len === 3) {
-                        // Pro 3-písmenné zkratky (např. ukb, fit, fsi, fss, mzk) striktně vyžadujeme hranici celých slov
-                        $pattern = '/\b' . preg_quote($alias, '/') . '\b/u';
-                        if (preg_match($pattern, $searchTarget)) {
-                            $matched = true;
-                        }
-                    } else {
-                        if (str_contains($searchTarget, $alias)) {
-                            $matched = true;
-                        }
-                    }
 
-                    if ($matched) {
-                        $matchedVenueId = $vId;
-                        $longestMatchLen = $len;
+                $specificity = $specificityMap[$vId] ?? 2;
+
+                // Přeskočíme kandidáty, kteří nemohou porazit dosavadní nejlepší skóre
+                if ($specificity < $bestSpecificity || ($specificity === $bestSpecificity && $len <= $bestLen)) {
+                    continue;
+                }
+
+                $matched = false;
+                if ($len <= 6) {
+                    // Pro krátké zkratky a názvy (ukb, fit, fsi, fss, mzk, frrms, simu, sono) vyžadujeme hranici slov
+                    $pattern = '/\b' . preg_quote($alias, '/') . '\b/u';
+                    if (preg_match($pattern, $searchTarget)) {
+                        $matched = true;
                     }
+                } else {
+                    if (str_contains($searchTarget, $alias)) {
+                        $matched = true;
+                    }
+                }
+
+                if ($matched) {
+                    $bestVenueId = $vId;
+                    $bestSpecificity = $specificity;
+                    $bestLen = $len;
                 }
             }
 
-            if ($matchedVenueId) {
-                return Venue::find($matchedVenueId);
+            if ($bestVenueId !== null) {
+                return [
+                    'venue' => Venue::find($bestVenueId),
+                    'method' => 'alias',
+                    'room' => $room,
+                ];
             }
         }
 
@@ -228,7 +274,11 @@ class VenueResolverService
         if ($university) {
             $uniFallback = $this->resolveUniversityFallback($university, $normCombined);
             if ($uniFallback) {
-                return $uniFallback;
+                return [
+                    'venue' => $uniFallback,
+                    'method' => 'university_fallback',
+                    'room' => $room,
+                ];
             }
         }
 
@@ -239,11 +289,15 @@ class VenueResolverService
             if ($venue) {
                 // Přidáme původní raw název jako alias pro okamžité budoucí spárování
                 $this->registerAlias($venue, $cleanLoc);
-                return $venue;
+                return [
+                    'venue' => $venue,
+                    'method' => 'geocoded',
+                    'room' => $room,
+                ];
             }
         }
 
-        return null;
+        return ['venue' => null, 'method' => 'unresolved', 'room' => $room];
     }
 
     /**

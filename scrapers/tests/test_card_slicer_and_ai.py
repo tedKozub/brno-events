@@ -69,6 +69,8 @@ class TestCardSlicerAndAiExtractor(unittest.TestCase):
         self.assertIn("Technická 12", prompt)
         self.assertIn("Lednice", prompt)
         self.assertIn("is_in_brno", prompt)
+        self.assertIn("frrms-mendelu-budova-z", prompt)
+        self.assertIn("kampus-bohunice", prompt)
 
         self.assertEqual("object", AGY_SCHEMA["type"])
         self.assertIn("events", AGY_SCHEMA["properties"])

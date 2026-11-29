@@ -22,6 +22,7 @@ class Venue extends Model
         'longitude',
         'osm_place_id',
         'place_type',
+        'specificity',
         'is_verified',
         'website_url',
         'description',
@@ -31,6 +32,7 @@ class Venue extends Model
         'latitude' => 'float',
         'longitude' => 'float',
         'osm_place_id' => 'integer',
+        'specificity' => 'integer',
         'is_verified' => 'boolean',
     ];
 

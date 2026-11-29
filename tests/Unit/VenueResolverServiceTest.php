@@ -84,31 +84,46 @@ class VenueResolverServiceTest extends TestCase
 
     public function test_resolves_frrms_mendelu_budova_z_separately_from_zemedelska(): void
     {
-        $zemedelska = Venue::firstOrCreate(['slug' => 'areal-mendelu-zemedelska'], [
+        $zemedelska = Venue::updateOrCreate(['slug' => 'areal-mendelu-zemedelska'], [
             'name' => 'Areál MENDELU',
             'address' => 'Zemědělská 1',
             'city' => 'Brno',
             'latitude' => 49.2104,
             'longitude' => 16.6166,
+            'specificity' => 2,
         ]);
-        $frrms = Venue::firstOrCreate(['slug' => 'frrms-mendelu-budova-z'], [
+        $frrms = Venue::updateOrCreate(['slug' => 'frrms-mendelu-budova-z'], [
             'name' => 'FRRMS MENDELU (Budova Z)',
             'address' => 'třída Generála Píky 2005/7',
             'city' => 'Brno',
             'latitude' => 49.2181157,
             'longitude' => 16.6144387,
+            'specificity' => 3,
         ]);
 
-        // Event with Budova Z on Generála Píky
-        $resolved1 = $this->resolver->resolve('budova Z, S-klub, třída generála Píky 7, Brno', 'MENDELU', 'Husopas na MENDELU');
-        $this->assertNotNull($resolved1);
-        $this->assertEquals($frrms->id, $resolved1->id);
-        $this->assertNotEquals($zemedelska->id, $resolved1->id);
+        $this->resolver->registerAlias($zemedelska, 'Areál MENDELU');
+        $this->resolver->registerAlias($zemedelska, 'Zemědělská 1');
+        $this->resolver->registerAlias($frrms, 'budova z');
+        $this->resolver->registerAlias($frrms, 'frrms');
 
-        // Event where Budova Z / FRRMS is mentioned even alongside Areál MENDELU
-        $resolved2 = $this->resolver->resolve('Atrium (Oáza), budova Z, Areál MENDELU, Zemědělská 1, Brno', 'MENDELU', 'Dny mobilit na FRRMS');
-        $this->assertNotNull($resolved2);
-        $this->assertEquals($frrms->id, $resolved2->id);
+        // Event with Budova Z on Generála Píky
+        $res1 = $this->resolver->resolveWithMetadata('budova Z, S-klub, třída generála Píky 7, Brno', 'MENDELU', 'Husopas na MENDELU');
+        $this->assertNotNull($res1['venue']);
+        $this->assertEquals($frrms->id, $res1['venue']->id);
+        $this->assertNotEquals($zemedelska->id, $res1['venue']->id);
+        $this->assertEquals('alias', $res1['method']);
+
+        // Specificity Tier 3 (budova Z) must beat longer Tier 2 alias (Areál MENDELU) without hardcoded hacks
+        $res2 = $this->resolver->resolveWithMetadata('Atrium (Oáza), budova Z, Areál MENDELU, Zemědělská 1, Brno', 'MENDELU', 'Dny mobilit na FRRMS');
+        $this->assertNotNull($res2['venue']);
+        $this->assertEquals($frrms->id, $res2['venue']->id);
+        $this->assertEquals('budova Z', $res2['room']);
+
+        // AI slug hint takes precedence and records ai_hint method
+        $res3 = $this->resolver->resolveWithMetadata('Neznámá místnost', 'MENDELU', 'Akce', 'frrms-mendelu-budova-z');
+        $this->assertNotNull($res3['venue']);
+        $this->assertEquals($frrms->id, $res3['venue']->id);
+        $this->assertEquals('ai_hint', $res3['method']);
     }
 
     public function test_detects_locations_outside_brno(): void

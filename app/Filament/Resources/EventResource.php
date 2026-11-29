@@ -4,6 +4,8 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\EventResource\Pages;
 use App\Models\Event;
+use App\Models\Venue;
+use App\Services\VenueResolverService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -324,6 +326,12 @@ class EventResource extends Resource
                 Tables\Filters\Filter::make('missing_data')
                     ->label('Vyžaduje doplnění dat')
                     ->query(fn (Builder $query) => $query->withMissingData()),
+                Tables\Filters\Filter::make('unresolved_venue')
+                    ->label('Nespárované nebo nejisté místo')
+                    ->query(fn (Builder $query) => $query->where(function (Builder $q) {
+                        $q->whereNull('venue_id')
+                            ->orWhereIn('venue_match_method', ['unresolved', 'university_fallback']);
+                    })),
                 Tables\Filters\SelectFilter::make('category')
                     ->label('Kategorie')
                     ->relationship('category', 'name'),
@@ -377,6 +385,48 @@ class EventResource extends Resource
                     ->visible(fn (Event $record) => $record->status === 'published')
                     ->url(fn (Event $record) => url('/akce/' . $record->slug))
                     ->openUrlInNewTab(),
+                Tables\Actions\Action::make('assign_venue_and_learn')
+                    ->label('Přiřadit místo')
+                    ->icon('heroicon-o-map-pin')
+                    ->color('info')
+                    ->modalHeading('Přiřadit místo konání a naučit systém alias')
+                    ->form(fn (Event $record) => [
+                        Forms\Components\Select::make('venue_id')
+                            ->label('Místo konání (Venue)')
+                            ->options(fn () => Venue::orderBy('name')->pluck('name', 'id'))
+                            ->default($record->venue_id)
+                            ->searchable()
+                            ->required(),
+                        Forms\Components\Toggle::make('save_alias')
+                            ->label('Uložit text lokace jako trvalý alias pro toto místo')
+                            ->default(!empty($record->location_name)),
+                        Forms\Components\TextInput::make('alias_text')
+                            ->label('Text aliasu k uložení')
+                            ->default($record->location_name)
+                            ->helperText('Tento text se napříště automaticky spáruje se zvoleným místem.'),
+                    ])
+                    ->action(function (Event $record, array $data) {
+                        $venue = Venue::find($data['venue_id']);
+                        if (!$venue) {
+                            return;
+                        }
+
+                        $record->update([
+                            'venue_id' => $venue->id,
+                            'venue_match_method' => 'manual',
+                        ]);
+
+                        $aliasMsg = '';
+                        if (!empty($data['save_alias']) && !empty(trim((string) ($data['alias_text'] ?? '')))) {
+                            app(VenueResolverService::class)->registerAlias($venue, trim($data['alias_text']));
+                            $aliasMsg = ' a alias byl uložen.';
+                        }
+
+                        Notification::make()
+                            ->title("Místo nastaveno na {$venue->name}{$aliasMsg}")
+                            ->success()
+                            ->send();
+                    }),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make()
                     ->label('Trvale smazat')
