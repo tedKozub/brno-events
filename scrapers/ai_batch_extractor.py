@@ -35,6 +35,10 @@ AGY_SCHEMA = {
                         "type": "boolean",
                         "description": "TRUE if the event takes place in the city of Brno. FALSE if it takes place in Lednice, Valtice, Telč, Praha, Vyškov, Hradec Králové, or anywhere outside Brno."
                     },
+                    "is_student_relevant": {
+                        "type": "boolean",
+                        "description": "TRUE if the event is broadly relevant to Brno university students (parties, balls, quizzes, sports, culture, exhibitions, student charity, career fairs, Erasmus/mobility days, popular-science talks, general-interest workshops). FALSE if it is an overly narrow specialized academic/clinical/veterinary/PhD lecture (e.g. advanced microbiology, immunology, veterinary clinical procedures), doctoral exam (SDZ/DSP), dissertation defense, or institutional grant/admin meeting."
+                    },
                     "starts_at": {
                         "type": "string",
                         "description": "ISO 8601 date or datetime string (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS). Assume current academic year 2026/2027 if missing year."
@@ -64,7 +68,7 @@ AGY_SCHEMA = {
                         "description": "Clean summary in Czech (max 200 characters)."
                     }
                 },
-                "required": ["card_id", "title", "is_in_brno", "starts_at", "location_name", "is_free"]
+                "required": ["card_id", "title", "is_in_brno", "is_student_relevant", "starts_at", "location_name", "is_free"]
             }
         }
     },
@@ -92,7 +96,15 @@ def build_batch_prompt(cards: List[Dict[str, Any]], university: str = "") -> str
         "   - Zachyť přesné hodiny (např. '8:30 – 16:00' -> starts_at: 08:30:00, ends_at: 16:00:00).\n"
         "   - Pokud je uveden pouze den bez hodin, nastav čas na 00:00:00.\n"
         "4. Vstupné (is_free):\n"
-        "   - Pokud je uveden poplatek, kurzovné nebo vstupné (např. 150 Kč, 1990 Kč), nastav 'is_free': false a 'price_text'.\n\n"
+        "   - Pokud je uveden poplatek, kurzovné nebo vstupné (např. 150 Kč, 1990 Kč), nastav 'is_free': false a 'price_text'.\n"
+        "5. Relevance pro širší studentskou komunitu (is_student_relevant):\n"
+        "   - Hlavním cílem aplikace je být komunitním hubem akcí pro studenty v Brně, NIKOLIV nekonečným seznamem úzce odborných přednášek.\n"
+        "   - Nastav 'is_student_relevant': false, pokud jde o:\n"
+        "     * Úzce odborné / pokročilé akademické, klinické, laboratorní nebo veterinární přednášky a semináře (např. pokročilá mikrobiologie, imunologie, patologie, vyšetření ejakulátu, pokročilá ekonometrie v R, specializovaná medicína/logopedie).\n"
+        "     * Doktorské zkoušky a obhajoby (SDZ, DSP, obhajoba disertační práce, habilitace, jmenování profesorem).\n"
+        "     * Kurzy pro lékaře, zdravotníky či pedagogy (SIMU kurzy pro pedagogy, NLZP, CŽV).\n"
+        "     * Interní univerzitní administrativu, dny evropských projektů/grantů, vědecké rady a akademické ceny.\n"
+        "   - Nastav 'is_student_relevant': true pro studentské párty, plesy, koncerty, filmové večery, kvízy, sportovní turnaje, charitu, výstavy, popularizační přednášky pro veřejnost, kariérní veletrhy, Dny mobilit/Erasmus a všeobecné workshopy.\n\n"
         "KARTY UDÁLOSTÍ K ANALÝZE:\n"
     )
 

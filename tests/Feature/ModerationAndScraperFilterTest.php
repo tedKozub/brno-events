@@ -91,12 +91,21 @@ class ModerationAndScraperFilterTest extends TestCase
         $this->assertTrue($method->invoke($command, 'Podávání přihlášek na LDF', 'Termíny pro zájemce o studium'));
         $this->assertTrue($method->invoke($command, 'Přihlášky do bakalářského studia pro akademický rok 2027/2028 jsou otevřeny', ''));
         $this->assertTrue($method->invoke($command, 'Harmonogram akademického roku 2026/2027', ''));
+        // Příliš úzce odborné akademické / klinické / veterinární přednášky a doktorské zkoušky
+        $this->assertTrue($method->invoke($command, 'SDZ a Obhajoba DP v DSP Lékařská mikrobiologie, imunologie a patologie', ''));
+        $this->assertTrue($method->invoke($command, 'Základní metody vyšetření ejakulátu', 'Odborný veterinární kurz'));
+        $this->assertTrue($method->invoke($command, 'Pokročilá mikrobiologie v klinické praxi', 'Odborný seminář'));
+        $this->assertTrue($method->invoke($command, 'Basic Principles of Simulation-based Education', 'SIMU'));
+        $this->assertTrue($method->invoke($command, 'Základy ekonometrie v systému R', ''));
+        $this->assertTrue($method->invoke($command, 'Den evropských projektů Masarykovy univerzity', ''));
 
         // Skutečné akce nesmí být označeny jako irelevantní
         $this->assertFalse($method->invoke($command, 'Meziuniverzitní Beerpong Cup na PPV', 'Turnaj studentů'));
         $this->assertFalse($method->invoke($command, 'Semestrální Mecheche na Flédě', 'Tradiční uvítací párty'));
         $this->assertFalse($method->invoke($command, 'Kreativní workshop malování květináčů', 'Dopřej si odpočinek'));
         $this->assertFalse($method->invoke($command, 'Křehká svoboda 2026', 'Diskuze Masarykovy univerzity k 17. listopadu'));
+        $this->assertFalse($method->invoke($command, 'Studentský Veterinární Svařák & Kvíz o divokých zvířatech', 'Studentský večer na VETUNI'));
+        $this->assertFalse($method->invoke($command, 'Mikulášská sbírka sladkostí pro dětskou psychiatrii', 'Charitativní sbírka'));
     }
 
     public function test_social_media_scrapes_default_to_pending_review_and_official_to_published(): void

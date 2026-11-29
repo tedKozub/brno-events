@@ -69,6 +69,7 @@ class TestCardSlicerAndAiExtractor(unittest.TestCase):
         self.assertIn("Technická 12", prompt)
         self.assertIn("Lednice", prompt)
         self.assertIn("is_in_brno", prompt)
+        self.assertIn("is_student_relevant", prompt)
         self.assertIn("frrms-mendelu-budova-z", prompt)
         self.assertIn("kampus-bohunice", prompt)
 

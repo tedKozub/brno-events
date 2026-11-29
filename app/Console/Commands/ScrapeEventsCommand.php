@@ -193,8 +193,9 @@ class ScrapeEventsCommand extends Command
                 $cleanShortDesc = preg_replace('/^Akce\s+[a-zA-Zá-žÁ-Ž\s]+:\s*/iu', '', $cleanShortDesc);
                 $cleanShortDesc = trim($cleanShortDesc);
 
-                // Ignorovat nerelevantní články (ocenění, rozhovory s profesory, výzkum, úmrtí, harmonogramy zkoušek, CŽV, zasedání senátů)
-                if ($this->isIrrelevantArticle($title, $cleanDesc)) {
+                // Ignorovat nerelevantní články a příliš úzce odborné akademické/klinické přednášky
+                if ((isset($item['is_student_relevant']) && $item['is_student_relevant'] === false)
+                    || $this->isIrrelevantArticle($title, $cleanDesc)) {
                     $sourceSkipped++;
                     $totalSkipped++;
                     continue;
@@ -570,12 +571,29 @@ class ScrapeEventsCommand extends Command
             'přihlášky do magisterského', 'přihlášky do doktorského', 'přihlášky do studia', 'přihlášky ke studiu',
             'elektronická přihláška', 'harmonogram akademického roku', 'státní závěrečné zkoušky', 'státní zkoušky',
             'lhůta pro podání', 'uzávěrka odevzdání', 'výběrové řízení',
+            // Doktorské zkoušky, obhajoby a vědecké/grantové akce pro úzký okruh akademických pracovníků
+            'obhajoba dp', 'státní doktorská', 'doktorský studijní program', 'doktorského studijního programu',
+            'doktorské zkoušky', 'doktorské kolokvium', 'odborné kolokvium', 'vědecký seminář', 'journal club',
+            'den evropských projektů', 'grantový seminář', 'cena wernera von siemense', 'akademik roku',
+            'specializační vzdělávání',
+            // Příliš úzce odborné / pokročilé vědecké, klinické, mikrobiologické a veterinární přednášky
+            'lékařská mikrobiologie', 'pokročilá mikrobiologie', 'klinická mikrobiologie', 'mikrobiologický seminář',
+            'imunologie a patologie', 'histopatologie', 'parazitologie', 'patofyziologie', 'molekulární biologie',
+            'biochemický seminář', 'vyšetření ejakulátu', 'veterinární chirurgie', 'veterinární gynekologie',
+            'reprodukce zvířat', 'inseminace', 'simulation-based education', 'mezioborová péče',
+            'sluchovou vadou', 'od diagnostiky po', 'ekonometrie v systému r', 'statistické modelování',
+            'chirurgický kurz', 'anesteziologie', 'farmakologie',
         ];
 
         foreach ($articlePhrases as $phrase) {
             if (str_contains($combined, $phrase)) {
                 return true;
             }
+        }
+
+        // Zkratky doktorských zkoušek a programů (SDZ, DSP) s kontrolou hranic celých slov
+        if (preg_match('/\b(sdz|dsp|phd\s+defense|doctoral\s+defense)\b/u', $combined)) {
+            return true;
         }
 
         return false;
