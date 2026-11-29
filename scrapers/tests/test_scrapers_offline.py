@@ -222,6 +222,11 @@ Vstup: Základní 250,- / v dresscodu 200,-"""
         self.assertIn("Hotel Passage", v4)
         self.assertIn("Lidická 23", v4)
 
+        # Decorative pushpin prose sentence must never be misclassified as a venue
+        ig_prose = "Chcete letos někomu splnit vánoční přání?\n📌 V tomto videu vám ukážeme, jak na to! Zapojit se do Stromů splněných přání je totiž opravdu jednoduché."
+        v5, a5 = extract_venue_and_address(ig_prose, default_venue="Brno")
+        self.assertEqual("Brno", v5)
+
     def test_main_cli_dry_run_all_types(self):
         """Executes main.py with --dry-run for each parser type via subprocess."""
         python_bin = sys.executable

@@ -157,8 +157,20 @@ def main():
                         events = parse_generic_html(text_content, base_url=args.url)
         elif stype in ["web_instagram", "instagram"]:
             events = parse_instagram(args.url, limit=args.limit)
+            if (args.engine in ["llm", "auto"]) and not args.dry_run and shutil.which("agy") is not None and events:
+                try:
+                    from ai_batch_extractor import enrich_parsed_events_with_ai
+                    events = enrich_parsed_events_with_ai(events, university=args.university, force_all=args.force_all)
+                except Exception as ai_err:
+                    sys.stderr.write(f"Warning: Instagram AI enrichment error ({ai_err}), keeping parsed results.\n")
         elif stype in ["web_facebook", "facebook"]:
             events = parse_facebook(args.url, university=args.university, limit=args.limit)
+            if (args.engine in ["llm", "auto"]) and not args.dry_run and shutil.which("agy") is not None and events:
+                try:
+                    from ai_batch_extractor import enrich_parsed_events_with_ai
+                    events = enrich_parsed_events_with_ai(events, university=args.university, force_all=args.force_all)
+                except Exception as ai_err:
+                    sys.stderr.write(f"Warning: Facebook AI enrichment error ({ai_err}), keeping parsed results.\n")
         else:
             raw_content = fetch_content(args.url)
             if stype in ["web_ical", "ical"]:

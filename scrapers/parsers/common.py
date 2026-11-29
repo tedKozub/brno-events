@@ -484,18 +484,25 @@ def extract_venue_and_address(text: str, default_venue: str = "Brno") -> Tuple[s
                 display = f"{v['name']}, {v['address']}" if v['address'] else v['name']
                 return display, v.get('address')
 
-    # 2. Search for explicit "Kde / Místo / 📍" markers on raw text first so emojis aren't lost
-    venue_match = re.search(r"(?:Kde|Místo|Místo konání|Lokalita|[📍📌🗺️])\s*:?\s*([^\n\r]+)", text, re.IGNORECASE)
+    # 2. Search for explicit "Kde: / Místo: / 📍" markers on raw text first so emojis aren't lost
+    # Note: exclude decorative pushpin 📌 which is frequently used for general announcements/bullets
+    venue_match = re.search(r"(?:\b(?:Kde|Místo|Místo konání|Lokalita)\s*:\s*|[📍🗺️]\s*)([^\n\r]+)", text, re.IGNORECASE)
     if venue_match:
         candidate = clean_emoji(venue_match.group(1).strip())
         candidate = re.sub(r"^(?:ve?|at|in|do|na)\s+", "", candidate, flags=re.IGNORECASE).strip()
         candidate = re.sub(r"\s*//+\s*$", "", candidate).strip()
-        if candidate and len(candidate) > 2:
+        cand_lower = candidate.lower()
+        is_prose_sentence = (
+            len(candidate) > 75
+            or "!" in candidate
+            or "?" in candidate
+            or bool(re.search(r"\b(videu|video|ukážeme|ukazeme|totiž|totiz|zapojit|těšíme|tesime|přijďte|prijdte|chcete)\b", cand_lower))
+        )
+        if candidate and len(candidate) > 2 and not is_prose_sentence:
             # Check candidate against known venues again
-            cand_lower = candidate.lower()
-            for v in KNOWN_VENUES:
+            for v in (yaml_venues + KNOWN_VENUES):
                 for kw in v['keywords']:
-                    if kw in cand_lower:
+                    if re.search(r'\b' + re.escape(kw) + r'\b', cand_lower):
                         display = f"{v['name']}, {v['address']}" if v['address'] else v['name']
                         return display, v.get('address')
             return candidate, None
