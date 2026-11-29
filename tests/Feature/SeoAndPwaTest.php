@@ -67,6 +67,10 @@ class SeoAndPwaTest extends TestCase
     public function test_pwa_icons_and_service_worker_exist(): void
     {
         $this->assertTrue(File::exists(public_path('sw.js')), 'sw.js service worker must exist');
+        $this->assertTrue(File::exists(public_path('offline.html')), 'offline.html fallback must exist');
+        $swContent = File::get(public_path('sw.js'));
+        $this->assertStringContainsString('/offline.html', $swContent);
+        $this->assertStringNotContainsString("caches.match('/')", $swContent);
         $this->assertTrue(File::exists(public_path('favicon.ico')), 'favicon.ico must exist');
         $this->assertTrue(File::exists(public_path('favicon.svg')), 'favicon.svg must exist');
         $this->assertTrue(File::exists(public_path('icons/icon-192x192.png')), '192x192 icon must exist');

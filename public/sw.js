@@ -1,6 +1,6 @@
-const CACHE_NAME = 'brno-events-v2';
+const CACHE_NAME = 'brno-events-v3';
 const STATIC_ASSETS = [
-  '/',
+  '/offline.html',
   '/manifest.json',
   '/favicon.svg',
   '/favicon.ico',
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        // If static asset or image, clone to cache
+        // Cache only static assets and images, never arbitrary HTML pages
         if (response.status === 200 && (url.pathname.startsWith('/icons/') || url.pathname.startsWith('/build/') || url.pathname.startsWith('/storage/'))) {
           const respClone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, respClone));
@@ -54,8 +54,9 @@ self.addEventListener('fetch', (event) => {
         return caches.match(event.request).then((cached) => {
           if (cached) return cached;
           if (event.request.mode === 'navigate') {
-            return caches.match('/');
+            return caches.match('/offline.html');
           }
+          return new Response('', { status: 503, statusText: 'Offline' });
         });
       })
   );
