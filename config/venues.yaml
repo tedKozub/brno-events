@@ -375,10 +375,13 @@ venues:
     longitude: 16.6087
     place_type: culture
     specificity: 4
+    prompt_hint: "Zoner BOBYHALL / Bobycentrum = Sportovní 2a, Brno (plesy, koncerty, Cosmopolitan)"
     aliases:
       - "bobycentrum"
       - "bobyhall"
       - "zoner bobyhall"
+      - "hotel cosmopolitan"
+      - "cosmopolitan bobycentrum"
       - "sportovní 2a"
 
   - slug: kc-semilasso
@@ -389,9 +392,11 @@ venues:
     longitude: 16.5936
     place_type: culture
     specificity: 4
+    prompt_hint: "KC Semilasso = Palackého třída 126, Brno (plesy, koncerty)"
     aliases:
       - "semilasso"
       - "kc semilasso"
+      - "kulturní centrum semilasso"
       - "palackého třída 126"
 
   - slug: hotel-international-brno
@@ -402,6 +407,7 @@ venues:
     longitude: 16.6048
     place_type: culture
     specificity: 4
+    prompt_hint: "Hotel International = Husova 16, Brno (plesy, konference)"
     aliases:
       - "hotel international"
       - "hotelu international"
@@ -415,12 +421,148 @@ venues:
     longitude: 16.5831
     place_type: culture
     specificity: 4
+    prompt_hint: "Výstaviště Brno / BVV = Výstaviště 1, Brno (Pavilon P, G, A, veletrhy a velké plesy)"
     aliases:
       - "výstaviště brno"
       - "brněnské výstaviště"
       - "bvv"
       - "pavilon p"
       - "pavilon g"
+      - "pavilon a"
+
+  - slug: orea-congress-hotel-brno
+    name: "OREA Congress Hotel Brno"
+    address: "Křížkovského 47"
+    city: "Brno"
+    latitude: 49.1869
+    longitude: 16.5823
+    place_type: culture
+    specificity: 4
+    prompt_hint: "OREA Congress Hotel Brno (dříve Voroněž) = Křížkovského 47, Brno (plesy, konference)"
+    aliases:
+      - "orea congress hotel"
+      - "orea hotel voroněž"
+      - "hotel voroněž"
+      - "křížkovského 47"
+
+  - slug: hotel-continental-brno
+    name: "Hotel Continental Brno"
+    address: "Kounicova 6"
+    city: "Brno"
+    latitude: 49.1999
+    longitude: 16.6022
+    place_type: culture
+    specificity: 4
+    aliases:
+      - "hotel continental"
+      - "hotelu continental"
+      - "kounicova 6"
+
+  - slug: besedni-dum-brno
+    name: "Besední dům (Filharmonie Brno)"
+    address: "Komenského náměstí 8"
+    city: "Brno"
+    latitude: 49.1973
+    longitude: 16.6033
+    place_type: culture
+    specificity: 4
+    prompt_hint: "Besední dům = Komenského náměstí 8, Brno (plesy, koncerty Filharmonie Brno)"
+    aliases:
+      - "besední dům"
+      - "besedním domě"
+      - "filharmonie brno"
+      - "komenského náměstí 8"
+
+  - slug: delnicky-dum-zidenice
+    name: "Dělnický dům Židenice"
+    address: "Jamborova 65"
+    city: "Brno"
+    latitude: 49.2007
+    longitude: 16.6413
+    place_type: culture
+    specificity: 4
+    aliases:
+      - "dělnický dům židenice"
+      - "dělnický dům"
+      - "jamborova 65"
+
+  - slug: delnak-lisen
+    name: "Dělňák Líšeň (KC Líšeň)"
+    address: "Klajdovská 28"
+    city: "Brno"
+    latitude: 49.2055
+    longitude: 16.6939
+    place_type: culture
+    specificity: 4
+    aliases:
+      - "dělňák líšeň"
+      - "kc líšeň"
+      - "klajdovská 28"
+
+  - slug: kd-rubin-brno
+    name: "Kulturní dům Rubín"
+    address: "Makovského náměstí 3"
+    city: "Brno"
+    latitude: 49.2107
+    longitude: 16.5784
+    place_type: culture
+    specificity: 4
+    aliases:
+      - "kd rubín"
+      - "kulturní dům rubín"
+      - "makovského náměstí 3"
+
+  - slug: sokolsky-dum-stadion
+    name: "Sokolský dům (Stadion Kounicova)"
+    address: "Kounicova 22"
+    city: "Brno"
+    latitude: 49.2023
+    longitude: 16.6001
+    place_type: culture
+    specificity: 4
+    aliases:
+      - "sokolský dům"
+      - "stadion kounicova"
+      - "kounicova 22"
+
+  - slug: starez-arena-vodova
+    name: "STAREZ Aréna Vodova"
+    address: "Vodova 108"
+    city: "Brno"
+    latitude: 49.2248
+    longitude: 16.5877
+    place_type: other
+    specificity: 4
+    aliases:
+      - "starez aréna vodova"
+      - "hala vodova"
+      - "vodova 108"
+
+  - slug: mahenovo-divadlo
+    name: "Mahenovo divadlo"
+    address: "Malinovského náměstí 1"
+    city: "Brno"
+    latitude: 49.1959
+    longitude: 16.6143
+    place_type: culture
+    specificity: 4
+    aliases:
+      - "mahenovo divadlo"
+      - "mahenově divadle"
+      - "malinovského náměstí 1"
+
+  - slug: janackovo-divadlo
+    name: "Janáčkovo divadlo"
+    address: "Rooseveltova 7"
+    city: "Brno"
+    latitude: 49.1983
+    longitude: 16.6113
+    place_type: culture
+    specificity: 4
+    aliases:
+      - "janáčkovo divadlo"
+      - "janáčkově divadle"
+      - "rooseveltova 7"
 
   - slug: clubco-vlnena
     name: "Clubco Vlněna"
@@ -503,7 +645,7 @@ venues:
     latitude: 49.1983
     longitude: 16.6074
     place_type: culture
-    specificity: 3
+    specificity: 4
     aliases:
       - "scala"
       - "kino scala"
@@ -518,10 +660,12 @@ venues:
     latitude: 49.2018
     longitude: 16.6006
     place_type: culture
-    specificity: 3
+    specificity: 4
+    prompt_hint: "KC Babylon = Kounicova 20, Brno (studentské plesy, konference, akce)"
     aliases:
       - "babylon"
       - "kc babylon"
+      - "kulturní centrum babylon"
       - "kounicova 20"
 
   - slug: koma-lounge-bar
@@ -531,7 +675,7 @@ venues:
     latitude: 49.204
     longitude: 16.5985
     place_type: club
-    specificity: 3
+    specificity: 4
     aliases:
       - "koma"
       - "koma lounge"
@@ -545,7 +689,7 @@ venues:
     latitude: 49.1979
     longitude: 16.6079
     place_type: cafe
-    specificity: 3
+    specificity: 4
     aliases:
       - "morgal"
       - "café morgal"
@@ -559,7 +703,7 @@ venues:
     latitude: 49.199656
     longitude: 16.60577
     place_type: culture
-    specificity: 3
+    specificity: 4
     aliases:
       - "skautský institut"
       - "moravské náměstí 12"
@@ -571,7 +715,7 @@ venues:
     latitude: 49.1957
     longitude: 16.6119
     place_type: club
-    specificity: 3
+    specificity: 4
     aliases:
       - "kabinet múz"
       - "sukova 4"
@@ -583,7 +727,7 @@ venues:
     latitude: 49.1975
     longitude: 16.6068
     place_type: club
-    specificity: 3
+    specificity: 4
     aliases:
       - "music lab"
       - "opletalova 1"
@@ -595,7 +739,7 @@ venues:
     latitude: 49.1938
     longitude: 16.6063
     place_type: cafe
-    specificity: 3
+    specificity: 4
     aliases:
       - "kavárna trojka"
       - "trojka"
@@ -609,7 +753,7 @@ venues:
     latitude: 49.2139
     longitude: 16.5916
     place_type: club
-    specificity: 3
+    specificity: 4
     aliases:
       - "šelepka"
       - "klub šelepka"
@@ -622,7 +766,8 @@ venues:
     latitude: 49.2096
     longitude: 16.5898
     place_type: club
-    specificity: 3
+    specificity: 4
+    prompt_hint: "Sono Music Club / Sono Centrum = Veveří 113, Brno (koncerty, plesy)"
     aliases:
       - "sono"
       - "sono centrum"
@@ -636,7 +781,7 @@ venues:
     latitude: 49.1963
     longitude: 16.6118
     place_type: club
-    specificity: 3
+    specificity: 4
     aliases:
       - "perpetuum"
       - "perpetuum club"
@@ -649,7 +794,7 @@ venues:
     latitude: 49.1962
     longitude: 16.6089
     place_type: club
-    specificity: 3
+    specificity: 4
     aliases:
       - "maison"
       - "maison club"
@@ -662,7 +807,7 @@ venues:
     latitude: 49.1971
     longitude: 16.5973
     place_type: culture
-    specificity: 3
+    specificity: 4
     aliases:
       - "otevřená zahrada"
       - "údolní 33"
@@ -675,7 +820,7 @@ venues:
     latitude: 49.1912
     longitude: 16.6201
     place_type: coworking
-    specificity: 3
+    specificity: 4
     aliases:
       - "impact hub"
       - "impact hub brno"
@@ -688,7 +833,7 @@ venues:
     latitude: 49.2065
     longitude: 16.611
     place_type: other
-    specificity: 3
+    specificity: 4
     aliases:
       - "lužánky"
       - "park lužánky"
@@ -702,7 +847,7 @@ venues:
     latitude: 49.1937
     longitude: 16.6066
     place_type: culture
-    specificity: 3
+    specificity: 4
     aliases:
       - "nová radnice"
       - "dominikánské náměstí 1"
@@ -716,7 +861,7 @@ venues:
     latitude: 49.2085
     longitude: 16.5935
     place_type: library
-    specificity: 3
+    specificity: 4
     aliases:
       - "moravská zemská knihovna"
       - "mzk"
@@ -729,7 +874,7 @@ venues:
     latitude: 49.2044
     longitude: 16.5833
     place_type: culture
-    specificity: 3
+    specificity: 4
     aliases:
       - "hvězdárna a planetárium brno"
       - "hvězdárna brno"

@@ -9,6 +9,7 @@ Includes fallback to deterministic parser if agy is unavailable.
 import os
 import sys
 import json
+import hashlib
 import subprocess
 import tempfile
 from typing import List, Dict, Any, Optional
@@ -213,3 +214,81 @@ def extract_events_with_ai_pipeline(
         "skipped_unchanged": skipped_count,
         "extracted_events": extracted_events,
     }
+
+
+def enrich_parsed_events_with_ai(
+    events: List[Dict[str, Any]],
+    university: str = "",
+    batch_size: int = 5,
+    force_all: bool = False,
+) -> List[Dict[str, Any]]:
+    """
+    Hybrid enrichment: takes deterministically parsed events (which already have
+    detail page descriptions, cover images, and exact source URLs) and sends
+    new/changed events in batches to Gemini (agy CLI) to accurately extract:
+      - real venue location_name & venue_slug_hint from the full description
+      - is_in_brno
+      - is_student_relevant (filters narrow microbiology/veterinary/PhD lectures)
+    Cached by SHA-256 so unchanged events incur zero LLM calls.
+    """
+    if not events:
+        return events
+
+    cache_path = get_hash_cache_path()
+    cache = load_hash_cache(cache_path)
+
+    cards_to_enrich: List[Dict[str, Any]] = []
+    idx_by_card_id: Dict[str, int] = {}
+
+    for idx, ev in enumerate(events):
+        title = (ev.get("title") or "").strip()
+        desc = (ev.get("description") or ev.get("short_description") or "").strip()
+        loc = (ev.get("location_name") or "").strip()
+        src = (ev.get("source_url") or f"idx-{idx}").strip()
+        raw_text = f"Název: {title}\nPůvodní lokace: {loc}\nPopis:\n{desc[:1200]}"
+        sha = hashlib.sha256(raw_text.encode("utf-8")).hexdigest()
+        cid = f"enrich-{hashlib.sha256(src.encode('utf-8')).hexdigest()[:12]}"
+
+        if not force_all and cache.get(cid) == sha:
+            continue
+
+        cards_to_enrich.append({
+            "card_id": cid,
+            "source_url": src,
+            "raw_text": raw_text,
+            "sha256": sha,
+        })
+        idx_by_card_id[cid] = idx
+
+    if not cards_to_enrich:
+        return events
+
+    for i in range(0, len(cards_to_enrich), batch_size):
+        batch = cards_to_enrich[i:i + batch_size]
+        ai_results = run_agy_batch(batch, university=university)
+        if not ai_results:
+            continue
+
+        for res in ai_results:
+            cid = res.get("card_id")
+            if cid not in idx_by_card_id:
+                continue
+            ev = events[idx_by_card_id[cid]]
+
+            if res.get("location_name"):
+                ev["location_name"] = res["location_name"]
+            if res.get("venue_slug_hint"):
+                ev["venue_slug_hint"] = res["venue_slug_hint"]
+            if "is_in_brno" in res:
+                ev["is_in_brno"] = bool(res["is_in_brno"])
+            if "is_student_relevant" in res:
+                ev["is_student_relevant"] = bool(res["is_student_relevant"])
+
+            # Update cache for this enriched event
+            for b in batch:
+                if b["card_id"] == cid:
+                    cache[cid] = b["sha256"]
+                    break
+
+    save_hash_cache(cache_path, cache)
+    return events
