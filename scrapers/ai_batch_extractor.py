@@ -94,8 +94,9 @@ def build_batch_prompt(cards: List[Dict[str, Any]], university: str = "") -> str
         "   - NIKDY nepřiřazuj defaultní rektorát ani FIT VUT, pokud se akce koná v hotelu, klubu nebo na jiné fakultě!\n"
         "   - Znalostní báze brněnských kampusů a fakult pro určení 'venue_slug_hint':\n"
         f"{venue_context}\n"
-        "3. Čas začátku a konce:\n"
-        "   - Zachyť přesné hodiny (např. '8:30 – 16:00' -> starts_at: 08:30:00, ends_at: 16:00:00).\n"
+        "3. Čas začátku a konce (starts_at, ends_at):\n"
+        "   - VŽDY zachyť skutečný čas konání samotné akce (např. 'od 19 hod' -> starts_at: 'YYYY-MM-DDT19:00:00', ends_at: null; nebo '8:30 – 16:00' -> starts_at: 08:30:00, ends_at: 16:00:00).\n"
+        "   - NIKDY nepleť čas akce s otevírací dobou prodeje vstupenek, úředními hodinami knihovny nebo lhůtou registrace (např. 'prodej vstupenek v knihovně 9:00–14:00' NENÍ čas plesu!).\n"
         "   - Pokud je uveden pouze den bez hodin, nastav čas na 00:00:00.\n"
         "4. Vstupné (is_free):\n"
         "   - Pokud je uveden poplatek, kurzovné nebo vstupné (např. 150 Kč, 1990 Kč), nastav 'is_free': false a 'price_text'.\n"
@@ -245,8 +246,9 @@ def enrich_parsed_events_with_ai(
         title = (ev.get("title") or "").strip()
         desc = (ev.get("description") or ev.get("short_description") or "").strip()
         loc = (ev.get("location_name") or "").strip()
+        orig_start = (ev.get("starts_at") or "").strip()
         src = (ev.get("source_url") or f"idx-{idx}").strip()
-        raw_text = f"Název: {title}\nPůvodní lokace: {loc}\nPopis:\n{desc[:1200]}"
+        raw_text = f"Název: {title}\nDatum ze zdroje: {orig_start}\nPůvodní lokace: {loc}\nPopis:\n{desc[:1500]}"
         sha = hashlib.sha256(raw_text.encode("utf-8")).hexdigest()
         cid = f"enrich-{hashlib.sha256(src.encode('utf-8')).hexdigest()[:12]}"
 
@@ -280,6 +282,29 @@ def enrich_parsed_events_with_ai(
                 ev["location_name"] = res["location_name"]
             if res.get("venue_slug_hint"):
                 ev["venue_slug_hint"] = res["venue_slug_hint"]
+            if res.get("starts_at"):
+                s_val = str(res["starts_at"]).replace("T", " ").strip()
+                if len(s_val) == 10:
+                    s_val += " 00:00:00"
+                ev["starts_at"] = s_val
+                ev["is_all_day"] = s_val.endswith("00:00:00")
+            if "ends_at" in res:
+                if res["ends_at"]:
+                    e_val = str(res["ends_at"]).replace("T", " ").strip()
+                    if len(e_val) == 10:
+                        e_val += " 23:59:59"
+                    ev["ends_at"] = e_val
+                else:
+                    ev["ends_at"] = None
+            if "is_free" in res:
+                ev["price_type"] = "free" if res["is_free"] else "paid"
+                if not res["is_free"] and res.get("price_text"):
+                    import re as _re
+                    m_price = _re.search(r"(\d+)", str(res["price_text"]))
+                    if m_price:
+                        ev["price_amount"] = int(m_price.group(1))
+            if res.get("short_description"):
+                ev["short_description"] = res["short_description"][:250]
             if "is_in_brno" in res:
                 ev["is_in_brno"] = bool(res["is_in_brno"])
             if "is_student_relevant" in res:
