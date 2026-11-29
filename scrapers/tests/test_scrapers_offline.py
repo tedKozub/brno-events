@@ -216,6 +216,12 @@ Vstup: Základní 250,- / v dresscodu 200,-"""
         v3, a3 = extract_venue_and_address("Masarykova univerzita", default_venue="Brno")
         self.assertEqual("Brno", v3)
 
+        # External ballroom (Tier 4) must beat organizing faculty mention (Tier 3)
+        ples_text = "Srdečně vás zveme na Reprezentační ples FEKT a FIT, který se uskuteční v Hotelu Passage v Brně. Vstupenky v knihovně FIT VUT."
+        v4, a4 = extract_venue_and_address(ples_text, default_venue="FIT VUT, Božetěchova 1/2, Brno")
+        self.assertIn("Hotel Passage", v4)
+        self.assertIn("Lidická 23", v4)
+
     def test_main_cli_dry_run_all_types(self):
         """Executes main.py with --dry-run for each parser type via subprocess."""
         python_bin = sys.executable

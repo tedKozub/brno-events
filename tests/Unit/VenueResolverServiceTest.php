@@ -126,6 +126,34 @@ class VenueResolverServiceTest extends TestCase
         $this->assertEquals('ai_hint', $res3['method']);
     }
 
+    public function test_external_ballroom_beats_organizing_faculty_in_description(): void
+    {
+        $fit = Venue::updateOrCreate(['slug' => 'fit-vut-bozetechova'], [
+            'name' => 'FIT VUT',
+            'address' => 'Božetěchova 1/2',
+            'city' => 'Brno',
+            'latitude' => 49.2268,
+            'longitude' => 16.5969,
+            'specificity' => 3,
+        ]);
+        $passage = Venue::updateOrCreate(['slug' => 'hotel-passage'], [
+            'name' => 'Hotel Passage',
+            'address' => 'Lidická 23',
+            'city' => 'Brno',
+            'latitude' => 49.2019304,
+            'longitude' => 16.6067981,
+            'specificity' => 4,
+        ]);
+
+        $this->resolver->registerAlias($fit, 'FIT VUT');
+        $this->resolver->registerAlias($passage, 'Hotelu Passage');
+
+        $desc = 'Reprezentační ples FEKT a FIT se uskuteční v Hotelu Passage v Brně. Vstupenky v knihovně FIT VUT.';
+        $resolved = $this->resolver->resolve('', 'VUT', $desc);
+        $this->assertNotNull($resolved);
+        $this->assertEquals($passage->id, $resolved->id);
+    }
+
     public function test_detects_locations_outside_brno(): void
     {
         $this->assertTrue($this->resolver->isExplicitlyOutsideBrno('Valtická 337, Lednice', 'Zahradnická fakulta'));

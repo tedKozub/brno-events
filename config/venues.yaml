@@ -5,7 +5,8 @@
 #   - Python: scrapers/venue_registry.py (KNOWN_VENUES + Gemini prompt context)
 #
 # Specificity tiers:
-#   3 = Specific building, detached faculty, club, cultural venue, or coworking space
+#   4 = External event venue (hotel, ballroom, club, cultural hall, coworking) - beats organizing faculty mentions
+#   3 = Specific university building or detached faculty
 #   2 = Multi-faculty campus or main university complex
 #   1 = Generic university / rectorate fallback
 
@@ -349,7 +350,78 @@ venues:
       - "tř. generála píky 229/7"
       - "šumavská"
 
-  # --- Dormitories, Clubs, Coworking, Cultural & Public Venues (Tier 3) ---
+  # --- External Event Venues: Hotels, Ballrooms, Clubs, Coworking, Cultural Halls (Tier 4) ---
+  - slug: hotel-passage
+    name: "Hotel Passage"
+    address: "Lidická 23"
+    city: "Brno"
+    latitude: 49.2019304
+    longitude: 16.6067981
+    place_type: culture
+    specificity: 4
+    prompt_hint: "Hotel Passage = Lidická 23, Brno (reprezentační plesy a konference)"
+    aliases:
+      - "hotel passage"
+      - "hotelu passage"
+      - "passage brno"
+      - "lidická 23"
+      - "lidická 702/23"
+
+  - slug: zoner-bobyhall
+    name: "Zoner BOBYHALL (Bobycentrum)"
+    address: "Sportovní 2a"
+    city: "Brno"
+    latitude: 49.2127
+    longitude: 16.6087
+    place_type: culture
+    specificity: 4
+    aliases:
+      - "bobycentrum"
+      - "bobyhall"
+      - "zoner bobyhall"
+      - "sportovní 2a"
+
+  - slug: kc-semilasso
+    name: "KC Semilasso"
+    address: "Palackého třída 126"
+    city: "Brno"
+    latitude: 49.2259
+    longitude: 16.5936
+    place_type: culture
+    specificity: 4
+    aliases:
+      - "semilasso"
+      - "kc semilasso"
+      - "palackého třída 126"
+
+  - slug: hotel-international-brno
+    name: "Hotel International Brno"
+    address: "Husova 16"
+    city: "Brno"
+    latitude: 49.1945
+    longitude: 16.6048
+    place_type: culture
+    specificity: 4
+    aliases:
+      - "hotel international"
+      - "hotelu international"
+      - "husova 16"
+
+  - slug: vystaviste-brno-bvv
+    name: "Výstaviště Brno (BVV)"
+    address: "Výstaviště 1"
+    city: "Brno"
+    latitude: 49.1887
+    longitude: 16.5831
+    place_type: culture
+    specificity: 4
+    aliases:
+      - "výstaviště brno"
+      - "brněnské výstaviště"
+      - "bvv"
+      - "pavilon p"
+      - "pavilon g"
+
   - slug: clubco-vlnena
     name: "Clubco Vlněna"
     address: "Přízova 5"
@@ -357,7 +429,7 @@ venues:
     latitude: 49.1896
     longitude: 16.6174
     place_type: coworking
-    specificity: 3
+    specificity: 4
     prompt_hint: "Clubco = Clubco Vlněna (Přízova 5, Brno)"
     aliases:
       - "clubco"
@@ -374,7 +446,7 @@ venues:
     latitude: 49.2096
     longitude: 16.6033
     place_type: club
-    specificity: 3
+    specificity: 4
     aliases:
       - "fléda"
       - "fleda club"
@@ -388,7 +460,7 @@ venues:
     latitude: 49.2062
     longitude: 16.6042
     place_type: club
-    specificity: 3
+    specificity: 4
     aliases:
       - "artbar"
       - "artbar druhý pád"
