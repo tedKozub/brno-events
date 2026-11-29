@@ -123,7 +123,7 @@ def run_agy_batch(
     cards: List[Dict[str, Any]],
     university: str = "",
     model: str = "gemini-3.8-flash-low",
-    timeout_sec: int = 40
+    timeout_sec: int = 60
 ) -> Optional[List[Dict[str, Any]]]:
     """Runs agy CLI non-interactively with JSON schema enforcement."""
     prompt = build_batch_prompt(cards, university)
@@ -170,7 +170,7 @@ def run_agy_batch(
 def extract_events_with_ai_pipeline(
     cards: List[Dict[str, Any]],
     university: str = "",
-    batch_size: int = 5,
+    batch_size: int = 15,
     force_all: bool = False
 ) -> Dict[str, Any]:
     """
@@ -220,7 +220,7 @@ def extract_events_with_ai_pipeline(
 def enrich_parsed_events_with_ai(
     events: List[Dict[str, Any]],
     university: str = "",
-    batch_size: int = 5,
+    batch_size: int = 15,
     force_all: bool = False,
 ) -> List[Dict[str, Any]]:
     """
