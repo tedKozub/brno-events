@@ -158,11 +158,15 @@ def parse_mendelu(html: str, base_url: str = "https://mendelu.cz/akce/") -> List
         except Exception:
             pass
 
-        # Location: preserve specific room and attach Brno campus address if not explicitly present
+        # Location: preserve specific room and attach appropriate MENDELU campus address
+        is_frrms = bool(re.search(r"\b(budov[aeuě]\s+z|frrms|regionálního\s+rozvoje|regionalniho\s+rozvoje|generála\s+píky|generala\s+piky)\b", f"{loc_str} {title}", re.IGNORECASE))
         if not loc_str:
-            loc_str = "Areál MENDELU, Zemědělská 1, Brno"
+            loc_str = "FRRMS MENDELU (Budova Z), třída Generála Píky 2005/7, Brno" if is_frrms else "Areál MENDELU, Zemědělská 1, Brno"
         elif "brno" not in loc_str.lower() and not re.search(r"\b\d{1,4}\s*brno", loc_str.lower()):
-            loc_str = f"{loc_str}, Areál MENDELU, Zemědělská 1, Brno"
+            if is_frrms:
+                loc_str = f"{loc_str}, FRRMS MENDELU, třída Generála Píky 2005/7, Brno"
+            else:
+                loc_str = f"{loc_str}, Areál MENDELU, Zemědělská 1, Brno"
 
         desc = f"Akce Mendelovy univerzity v Brně: {title}."
         if info_items:

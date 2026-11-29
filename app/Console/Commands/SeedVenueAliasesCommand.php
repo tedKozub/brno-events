@@ -45,7 +45,13 @@ class SeedVenueAliasesCommand extends Command
                 'mendelu', 'areál mendelu', 'areal mendelu', 'zemědělská 1', 'zemedelska 1',
                 'zemědělská', 'zemedelska', 'provozně ekonomická fakulta mendelu', 'pef mendelu',
                 'agronomická fakulta mendelu', 'af mendelu', 'lesnická a dřevařská fakulta', 'ldf mendelu',
-                'fakulta regionálního rozvoje', 'frrms mendelu',
+            ],
+            'frrms-mendelu-budova-z' => [
+                'frrms', 'frrms mendelu', 'fakulta regionálního rozvoje', 'fakulta regionalniho rozvoje',
+                'fakulta regionálního rozvoje a mezinárodních studií',
+                'budova z', 'budova z mendelu', 'třída generála píky 2005/7', 'trida generala piky 2005/7',
+                'třída generála píky 7', 'trida generala piky 7', 'generála píky 7', 'generala piky 7',
+                's-klub mendelu', 'atrium oáza', 'atrium oaza',
             ],
             'kampus-bohunice' => [
                 'ukb', 'kampus bohunice', 'univerzitní kampus bohunice', 'univerzitni kampus bohunice',
@@ -176,11 +182,17 @@ class SeedVenueAliasesCommand extends Command
 
             foreach ($aliases as $alias) {
                 $norm = VenueAlias::normalize($alias);
-                $exists = VenueAlias::where('venue_id', $venue->id)
-                    ->where('alias_normalized', $norm)
-                    ->exists();
+                $existing = VenueAlias::where('alias_normalized', $norm)->first();
 
-                if (!$exists) {
+                if ($existing) {
+                    if ($existing->venue_id !== $venue->id) {
+                        $existing->update([
+                            'venue_id' => $venue->id,
+                            'alias' => $alias,
+                        ]);
+                        $insertedCount++;
+                    }
+                } else {
                     VenueAlias::create([
                         'venue_id' => $venue->id,
                         'alias' => $alias,
@@ -249,6 +261,15 @@ class SeedVenueAliasesCommand extends Command
                 'latitude' => 49.1896,
                 'longitude' => 16.6174,
                 'place_type' => 'coworking',
+            ],
+            [
+                'name' => 'FRRMS MENDELU (Budova Z)',
+                'slug' => 'frrms-mendelu-budova-z',
+                'address' => 'třída Generála Píky 2005/7',
+                'city' => 'Brno',
+                'latitude' => 49.2181157,
+                'longitude' => 16.6144387,
+                'place_type' => 'faculty',
             ],
         ];
 

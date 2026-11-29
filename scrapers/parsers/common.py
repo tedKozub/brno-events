@@ -156,6 +156,12 @@ KNOWN_VENUES: List[Dict[str, Any]] = [
         'city': 'Brno',
     },
     {
+        'keywords': ['frrms', 'frrms mendelu', 'fakulta regionálního rozvoje', 'fakulta regionalniho rozvoje', 'budova z', 'generála píky 2005/7', 'generala piky 2005/7'],
+        'name': 'FRRMS MENDELU (Budova Z)',
+        'address': 'třída Generála Píky 2005/7, Brno',
+        'city': 'Brno',
+    },
+    {
         'keywords': ['zemědělská 1', 'zemědělská 3', 'areál mendelu', 'areal mendelu', 'kampus mendelu'],
         'name': 'Areál MENDELU',
         'address': 'Zemědělská 1, Brno',

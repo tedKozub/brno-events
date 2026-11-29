@@ -169,6 +169,14 @@ class VenueResolverService
         $cleanLoc = $extracted['clean_location'];
         $normClean = $this->normalizeText($cleanLoc);
 
+        // 2b. Odloučené budovy fakult: Budova Z / FRRMS MENDELU (třída Generála Píky 2005/7) má vždy přednost před Zemědělskou 1
+        if (preg_match('/\b(budov[aeu]\s+z|frrms|fakult[aey]\s+regionalniho\s+rozvoje)\b/u', $normCombined)) {
+            $frrms = Venue::where('slug', 'frrms-mendelu-budova-z')->first();
+            if ($frrms) {
+                return $frrms;
+            }
+        }
+
         $dictionary = $this->getAliasDictionary();
 
         // 3. Stupeň A: Přesná shoda s aliasem nebo názvem (0ms)

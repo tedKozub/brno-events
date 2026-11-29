@@ -82,6 +82,35 @@ class VenueResolverServiceTest extends TestCase
         $this->assertEquals($kampus->id, $resolved->id);
     }
 
+    public function test_resolves_frrms_mendelu_budova_z_separately_from_zemedelska(): void
+    {
+        $zemedelska = Venue::firstOrCreate(['slug' => 'areal-mendelu-zemedelska'], [
+            'name' => 'Areál MENDELU',
+            'address' => 'Zemědělská 1',
+            'city' => 'Brno',
+            'latitude' => 49.2104,
+            'longitude' => 16.6166,
+        ]);
+        $frrms = Venue::firstOrCreate(['slug' => 'frrms-mendelu-budova-z'], [
+            'name' => 'FRRMS MENDELU (Budova Z)',
+            'address' => 'třída Generála Píky 2005/7',
+            'city' => 'Brno',
+            'latitude' => 49.2181157,
+            'longitude' => 16.6144387,
+        ]);
+
+        // Event with Budova Z on Generála Píky
+        $resolved1 = $this->resolver->resolve('budova Z, S-klub, třída generála Píky 7, Brno', 'MENDELU', 'Husopas na MENDELU');
+        $this->assertNotNull($resolved1);
+        $this->assertEquals($frrms->id, $resolved1->id);
+        $this->assertNotEquals($zemedelska->id, $resolved1->id);
+
+        // Event where Budova Z / FRRMS is mentioned even alongside Areál MENDELU
+        $resolved2 = $this->resolver->resolve('Atrium (Oáza), budova Z, Areál MENDELU, Zemědělská 1, Brno', 'MENDELU', 'Dny mobilit na FRRMS');
+        $this->assertNotNull($resolved2);
+        $this->assertEquals($frrms->id, $resolved2->id);
+    }
+
     public function test_detects_locations_outside_brno(): void
     {
         $this->assertTrue($this->resolver->isExplicitlyOutsideBrno('Valtická 337, Lednice', 'Zahradnická fakulta'));
