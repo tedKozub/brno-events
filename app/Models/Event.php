@@ -75,6 +75,15 @@ class Event extends Model
                 }
             }
 
+            if ($event->starts_at && $event->ends_at && $event->ends_at->lt($event->starts_at)) {
+                $sameDayEnd = $event->starts_at->copy()->setTime(
+                    $event->ends_at->hour,
+                    $event->ends_at->minute,
+                    $event->ends_at->second
+                );
+                $event->ends_at = $sameDayEnd->gt($event->starts_at) ? $sameDayEnd : null;
+            }
+
             if (!empty($event->location_name)) {
                 try {
                     $resolver = app(\App\Services\VenueResolverService::class);

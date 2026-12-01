@@ -293,6 +293,12 @@ def enrich_parsed_events_with_ai(
                     e_val = str(res["ends_at"]).replace("T", " ").strip()
                     if len(e_val) == 10:
                         e_val += " 23:59:59"
+                    s_cur = str(ev.get("starts_at") or "")
+                    if s_cur and e_val < s_cur:
+                        if len(e_val) >= 19 and len(s_cur) >= 19 and e_val[11:19] > s_cur[11:19]:
+                            e_val = f"{s_cur[:10]} {e_val[11:19]}"
+                        else:
+                            e_val = None
                     ev["ends_at"] = e_val
                 else:
                     ev["ends_at"] = None

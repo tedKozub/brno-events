@@ -147,7 +147,10 @@
         </div>
 
         @php
-            $isPastEvent = $event->ends_at ? $event->ends_at->isPast() : $event->starts_at->isPast();
+            $effectiveEnd = ($event->ends_at && $event->ends_at->gte($event->starts_at))
+                ? $event->ends_at
+                : $event->starts_at;
+            $isPastEvent = $effectiveEnd->isPast();
         @endphp
 
         {{-- UPOZORNĚNÍ PRO PROBĚHLÉ AKCE (ARCHIV & SEO) --}}
@@ -366,9 +369,7 @@
                 {{-- POPIS AKCE --}}
                 <div class="space-y-3">
                     <h2 class="text-base sm:text-lg font-black text-base-content">O události</h2>
-                    <div class="text-sm sm:text-base text-base-content/85 leading-relaxed whitespace-pre-line">
-                        {{ $event->description ?: ($event->short_description ?: 'Bližší informace k této akci naleznete na stránkách pořadatelského spolku.') }}
-                    </div>
+                    <div class="text-sm sm:text-base text-base-content/85 leading-relaxed whitespace-pre-line">{{ trim($event->description ?: ($event->short_description ?: 'Bližší informace k této akci naleznete na stránkách pořadatelského spolku.')) }}</div>
                 </div>
 
                 {{-- MAPA DETAILU (ZOBRAZÍ SE PRO KAŽDOU AKCI S ADRESOU / AREÁLEM) --}}
