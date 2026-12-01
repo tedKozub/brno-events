@@ -41,7 +41,7 @@
                 }
                 var themeMeta = document.querySelector('meta[name="theme-color"]');
                 if (themeMeta) {
-                    themeMeta.setAttribute('content', isDark ? '#0f172a' : '#ea580c');
+                    themeMeta.setAttribute('content', isDark ? '#0f172a' : '#3a7592');
                 }
             } catch (e) {}
         };

@@ -58,7 +58,7 @@ class RawHarvester
             }
         } elseif (filter_var($url, FILTER_VALIDATE_URL)) {
             $response = Http::withHeaders([
-                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 LiveBrnoHarvester/2.0',
+                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 UniHubBrnoHarvester/2.0',
                 'Accept' => 'text/html,application/xhtml+xml,application/xml,text/calendar;q=0.9,*/*;q=0.8',
                 'Accept-Language' => 'cs,en;q=0.9',
             ])->timeout(25)->get($url);

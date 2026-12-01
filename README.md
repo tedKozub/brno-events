@@ -1,4 +1,4 @@
-# studyBrno / Brno Events
+# unihubBrno / Brno Events
 
 Aggregator, search engine, and interactive directory of university and student events, venues, and study spaces in Brno, Czech Republic.
 

@@ -15,7 +15,7 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    'brand' => env('APP_BRAND', 'studybrno'),
+    'brand' => env('APP_BRAND', 'unihubbrno'),
 
     /*
     |--------------------------------------------------------------------------

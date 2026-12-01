@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brno-events-v3';
+const CACHE_NAME = 'brno-events-v4';
 const STATIC_ASSETS = [
   '/offline.html',
   '/manifest.json',

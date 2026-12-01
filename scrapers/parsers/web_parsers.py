@@ -443,7 +443,7 @@ def parse_unob(html: str, base_url: str = "https://unob.cz/univerzita/media-a-ve
             continue
 
         # UNOB has faculties in Hradec Králové (VLF) and Vyškov (ÚOPZHN), and holds military shows across CZ.
-        # LiveBrno strictly includes Brno events only!
+        # unihubBrno strictly includes Brno events only!
         if is_outside_brno("", title) or not ("brno" in title.lower() or "fvt" in title.lower() or "fvl" in title.lower() or "kasárn" in title.lower() or "kounicova" in title.lower()):
             continue
 

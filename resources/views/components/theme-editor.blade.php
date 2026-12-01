@@ -461,9 +461,9 @@
             copied: false,
             lastHarmonized: null,
 
-            // Výchozí hodnoty (nová Obsidian Minimal & Warm Orange paleta)
+            // Výchozí hodnoty (nová Obsidian Minimal & UniHub Steel Blue paleta)
             defaults: {
-                primary: '#f6732c',
+                primary: '#3a7592',
                 secondary: '#a1a1aa',
                 accent: '#ffffff',
                 neutral: '#1c1c20',
@@ -481,9 +481,9 @@
 
             presets: {
                 current: {
-                    name: 'Obsidian Minimal & Warm Orange (Výchozí)',
-                    desc: 'Pitch black #050505, matný grafit #121214, bílé písmo a teplý pomeranč',
-                    primary: '#f6732c',
+                    name: 'Obsidian Minimal & UniHub Blue (Výchozí)',
+                    desc: 'Pitch black #050505, matný grafit #121214, bílé písmo a ocelová modrá #3a7592',
+                    primary: '#3a7592',
                     secondary: '#a1a1aa',
                     accent: '#ffffff',
                     neutral: '#1c1c20',
@@ -497,9 +497,9 @@
                     borderBtn: '1px',
                 },
                 sunset_legacy: {
-                    name: 'studyBrno Sunset Dark (Původní archivní)',
-                    desc: 'Původní námořnické pozadí (#0b0f19) se západní oranžovou a modrým akcentem',
-                    primary: '#f97316',
+                    name: 'unihubBrno Slate Dark (Původní archivní)',
+                    desc: 'Původní námořnické pozadí (#0b0f19) s ocelově modrým akcentem #3a7592',
+                    primary: '#3a7592',
                     secondary: '#38bdf8',
                     accent: '#fbbf24',
                     neutral: '#1e293b',

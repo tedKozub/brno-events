@@ -13,13 +13,13 @@ Route::get('/akce/{slug}', EventDetail::class)->name('event.detail');
 Route::get('/akce/{slug}/og-image.jpg', [OgImageController::class, 'show'])->name('event.og-image');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
-// Dynamický Web App Manifest (PWA) přizpůsobený pro BrnoAkce i studyBrno|liveBrno
+// Dynamický Web App Manifest (PWA) přizpůsobený pro BrnoAkce i unihubBrno
 Route::get('/manifest.json', function () {
     $isStudy = \App\Helpers\BrandHelper::isStudyBrno();
     $short = \App\Helpers\BrandHelper::shortName();
 
     return response()->json([
-        'name' => $isStudy ? 'studyBrno|liveBrno – Studentský a městský život v Brně' : 'BrnoAkce – Studentské akce v Brně',
+        'name' => $isStudy ? 'unihubBrno – Studentský a městský život v Brně' : 'BrnoAkce – Studentské akce v Brně',
         'short_name' => $short,
         'description' => $isStudy
             ? 'Průvodce brněnským studentským a městským životem. Akce, festivaly, kluby, studovny a spolky v Brně.'

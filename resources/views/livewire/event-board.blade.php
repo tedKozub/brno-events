@@ -666,7 +666,7 @@
                     className: 'custom-map-pin',
                     html: `
                         <div style="position: relative; width: 34px; height: 34px; transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);">
-                            <div style="background-color: #ea580c; color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2.5px solid #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.35); cursor: pointer;">
+                            <div style="background-color: #3a7592; color: white; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2.5px solid #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.35); cursor: pointer;">
                                 <svg style="width: 17px; height: 17px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -707,7 +707,7 @@
 
                     return `
                         <div style="font-family: inherit; font-size: 13px; min-width: 220px; max-width: 270px; padding: 2px;">
-                            <div style="font-size: 10px; font-weight: 800; color: #ea580c; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">
+                            <div style="font-size: 10px; font-weight: 800; color: #3a7592; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">
                                 ${cat}
                             </div>
                             <strong style="display: block; font-size: 14px; font-weight: 900; line-height: 1.25; margin-bottom: 4px; color: #0f172a;">
@@ -716,10 +716,10 @@
                             <div style="color: #64748b; font-size: 11px; margin-bottom: 4px;">
                                 ${venue}
                             </div>
-                            <div style="font-weight: 800; font-size: 12px; color: #ea580c; margin-bottom: 8px;">
+                            <div style="font-weight: 800; font-size: 12px; color: #3a7592; margin-bottom: 8px;">
                                 ${time} • ${price}
                             </div>
-                            <a href="${link}" style="display: block; text-align: center; text-decoration: none; background: #ea580c; color: #ffffff; padding: 7px 12px; border-radius: 8px; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; box-shadow: 0 2px 4px rgba(234, 88, 12, 0.3);">
+                            <a href="${link}" style="display: block; text-align: center; text-decoration: none; background: #3a7592; color: #ffffff; padding: 7px 12px; border-radius: 8px; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; box-shadow: 0 2px 4px rgba(58, 117, 146, 0.3);">
                                 Zobrazit detail akce &rarr;
                             </a>
                         </div>
@@ -736,14 +736,14 @@
                     const evLink = encodeURI('/akce/' + (ev.slug || ev.id));
                     return `
                     <a href="${evLink}" style="display: block; text-decoration: none; padding: 7px 9px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 5px; color: #0f172a; transition: background 0.15s, border-color 0.15s;" onmouseover="this.style.background='#f1f5f9'; this.style.borderColor='#cbd5e1'" onmouseout="this.style.background='#f8fafc'; this.style.borderColor='#e2e8f0'">
-                        <div style="font-size: 9px; font-weight: 800; color: #ea580c; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1px;">
+                        <div style="font-size: 9px; font-weight: 800; color: #3a7592; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1px;">
                             ${evCat}
                         </div>
                         <div style="font-size: 12px; font-weight: 800; line-height: 1.25; color: #0f172a; margin-bottom: 2px;">
                             ${evTitle}
                         </div>
                         <div style="font-size: 11px; font-weight: 700; color: #64748b;">
-                            ${evTime} • <span style="color: #ea580c;">${evPrice}</span>
+                            ${evTime} • <span style="color: #3a7592;">${evPrice}</span>
                         </div>
                     </a>
                 `;
@@ -751,7 +751,7 @@
 
                 return `
                     <div style="font-family: inherit; font-size: 13px; min-width: 240px; max-width: 290px; padding: 2px;">
-                        <div style="font-size: 10px; font-weight: 900; color: #ea580c; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">
+                        <div style="font-size: 10px; font-weight: 900; color: #3a7592; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">
                             ${venueName}
                         </div>
                         <div style="font-size: 13px; font-weight: 900; color: #0f172a; margin-bottom: 8px;">

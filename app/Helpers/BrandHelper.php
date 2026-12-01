@@ -26,13 +26,13 @@ class BrandHelper
     }
 
     /**
-     * Check if the current request is for the studyBrno|liveBrno brand.
-     * Default brand for the entire platform is studyBrno|liveBrno.
+     * Check if the current request is for the unihubBrno brand.
+     * Default brand for the entire platform is unihubBrno.
      */
     public static function isStudyBrno(): bool
     {
         // Explicitly disabled only if configured as 'brnoakce'
-        $configured = strtolower((string) config('app.brand', 'studybrno'));
+        $configured = strtolower((string) config('app.brand', 'unihubbrno'));
         if ($configured === 'brnoakce') {
             return false;
         }
@@ -46,7 +46,7 @@ class BrandHelper
     public static function brandName(): string
     {
         if (self::isStudyBrno()) {
-            return 'studyBrno|liveBrno';
+            return 'unihubBrno';
         }
 
         return 'BrnoAkce';
@@ -57,7 +57,7 @@ class BrandHelper
      */
     public static function shortName(): string
     {
-        return 'liveBrno';
+        return 'unihubBrno';
     }
 
     /**
@@ -81,10 +81,10 @@ class BrandHelper
     {
         if (self::isStudyBrno()) {
             if ($size === 'sm') {
-                return '<span class="font-black text-sm tracking-tight text-base-content inline-flex items-center"><span><span class="text-primary">study</span>Brno</span><span class="text-base-content/30 font-light mx-1">|</span><span><span class="text-primary">live</span>Brno</span></span>';
+                return '<span class="font-black text-sm tracking-tight text-base-content inline-flex items-center"><span><span class="text-primary">unihub</span>Brno</span></span>';
             }
 
-            return '<span class="font-black text-base sm:text-xl tracking-tight text-base-content inline-flex items-center"><span><span class="text-primary">study</span>Brno</span><span class="text-base-content/30 font-light mx-1">|</span><span><span class="text-primary">live</span>Brno</span></span>';
+            return '<span class="font-black text-base sm:text-xl tracking-tight text-base-content inline-flex items-center"><span><span class="text-primary">unihub</span>Brno</span></span>';
         }
 
         if ($size === 'sm') {
@@ -106,7 +106,7 @@ class BrandHelper
         }
 
         if (self::isStudyBrno()) {
-            return 'studyBrno|liveBrno | Studentský a městský život v Brně';
+            return 'unihubBrno | Studentský a městský život v Brně';
         }
 
         return 'Studentské Akce Brno | Průvodce brněnským studentským životem';

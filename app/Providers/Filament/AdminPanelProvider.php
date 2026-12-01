@@ -27,9 +27,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('Studentské Akce Brno')
+            ->brandName('unihubBrno Admin')
             ->colors([
-                'primary' => Color::Orange,
+                'primary' => Color::hex('#3a7592'),
             ])
             ->darkMode(true)
             ->sidebarCollapsibleOnDesktop()

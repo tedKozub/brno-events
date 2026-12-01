@@ -19,12 +19,11 @@ class StudyBrnoRebrandTest extends TestCase
         $response = $this->get('http://livebrno.tadeaskozub.com/');
 
         $response->assertStatus(200);
-        $response->assertSee('studyBrno|liveBrno');
-        $response->assertSee('<title>studyBrno|liveBrno | Studentský a městský život v Brně</title>', false);
-        $response->assertSee('<meta property="og:site_name" content="studyBrno|liveBrno">', false);
-        $response->assertSee('<meta name="apple-mobile-web-app-title" content="studyBrno|liveBrno">', false);
-        $response->assertSee('study</span>Brno', false);
-        $response->assertSee('live</span>Brno', false);
+        $response->assertSee('unihubBrno');
+        $response->assertSee('<title>unihubBrno | Studentský a městský život v Brně</title>', false);
+        $response->assertSee('<meta property="og:site_name" content="unihubBrno">', false);
+        $response->assertSee('<meta name="apple-mobile-web-app-title" content="unihubBrno">', false);
+        $response->assertSee('unihub</span>Brno', false);
     }
 
     public function test_navbar_has_no_calendar_icon(): void
@@ -41,7 +40,7 @@ class StudyBrnoRebrandTest extends TestCase
         $response = $this->get('http://livebrno.116.203.250.252.sslip.io/');
 
         $response->assertStatus(200);
-        $response->assertSee('studyBrno|liveBrno');
+        $response->assertSee('unihubBrno');
     }
 
     public function test_places_page_renders_dynamic_title_for_studybrno(): void
@@ -49,7 +48,7 @@ class StudyBrnoRebrandTest extends TestCase
         $response = $this->get('http://livebrno.tadeaskozub.com/mista');
 
         $response->assertStatus(200);
-        $response->assertSee('<title>Mapa studentských míst v Brně | studyBrno|liveBrno</title>', false);
+        $response->assertSee('<title>Mapa studentských míst v Brně | unihubBrno</title>', false);
     }
 
     public function test_event_detail_renders_dynamic_title_for_studybrno(): void
@@ -88,7 +87,7 @@ class StudyBrnoRebrandTest extends TestCase
         $studyResponse = $this->get('http://livebrno.tadeaskozub.com/akce/' . $event->slug);
 
         $studyResponse->assertStatus(200);
-        $studyResponse->assertSee('<title>Velká Studentská Párty • studyBrno|liveBrno</title>', false);
+        $studyResponse->assertSee('<title>Velká Studentská Párty • unihubBrno</title>', false);
     }
 
     public function test_dynamic_manifest_json_for_livebrno(): void
@@ -97,16 +96,16 @@ class StudyBrnoRebrandTest extends TestCase
 
         $studyResponse->assertStatus(200);
         $studyResponse->assertJsonFragment([
-            'name' => 'studyBrno|liveBrno – Studentský a městský život v Brně',
-            'short_name' => 'liveBrno',
+            'name' => 'unihubBrno – Studentský a městský život v Brně',
+            'short_name' => 'unihubBrno',
         ]);
     }
 
     public function test_brand_helper_methods(): void
     {
         $this->assertTrue(BrandHelper::isStudyBrno());
-        $this->assertEquals('studyBrno|liveBrno', BrandHelper::brandName());
-        $this->assertEquals('liveBrno', BrandHelper::shortName());
+        $this->assertEquals('unihubBrno', BrandHelper::brandName());
+        $this->assertEquals('unihubBrno', BrandHelper::shortName());
         $this->assertEquals('Student & Life', BrandHelper::badgeText());
     }
 }

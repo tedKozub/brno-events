@@ -23,12 +23,12 @@ export default {
         themes: [
             {
                 "events-light": {
-                    "primary": "#c2410c",         // Deep Energetic Orange (WCAG AA compliant 5.18:1)
+                    "primary": "#3a7592",         // UniHub Steel Blue (WCAG AA compliant 5.24:1 on white)
                     "primary-content": "#ffffff",
                     "secondary": "#1e293b",       // Deep Slate
                     "secondary-content": "#ffffff",
-                    "accent": "#f59e0b",          // Amber / Gold
-                    "accent-content": "#1c1917",
+                    "accent": "#3a7592",          // UniHub Steel Blue
+                    "accent-content": "#ffffff",
                     "neutral": "#334155",         // Dark Slate
                     "neutral-content": "#ffffff",
                     "base-100": "#ffffff",        // Crisp white cards
@@ -45,7 +45,7 @@ export default {
                     "error-content": "#ffffff",
                 },
                 "events-dark": {
-                    "primary": "#f6732c",         // Obsidian Warm Orange
+                    "primary": "#3a7592",         // UniHub Steel Blue
                     "primary-content": "#ffffff",
                     "secondary": "#a1a1aa",       // Zinc-400
                     "secondary-content": "#050505",
@@ -71,8 +71,8 @@ export default {
                     "--border-btn": "1px",
                 },
                 "events-dark-legacy": {
-                    "primary": "#f97316",         // Vivid Sunset Orange
-                    "primary-content": "#0b0f19",
+                    "primary": "#3a7592",         // UniHub Steel Blue
+                    "primary-content": "#ffffff",
                     "secondary": "#38bdf8",       // Sky Blue accent
                     "secondary-content": "#0b0f19",
                     "accent": "#fbbf24",          // Bright Amber

@@ -601,7 +601,7 @@ class ScrapeEventsCommand extends Command
 
     /**
      * Zjistí, zda se akce koná mimo Brno (např. Lednice, Valtice, Telč, Praha, atd.).
-     * Projekt BrnoAkce / studyBrno přijímá pouze události konané v Brně.
+     * Projekt unihubBrno přijímá pouze události konané v Brně.
      */
     protected function isOutsideBrno(?string $location, ?string $text = '', ?int $venueId = null, ?VenueResolverService $resolver = null): bool
     {
