@@ -75,7 +75,7 @@ class OgImageController extends Controller
         } catch (\Throwable $e) {}
 
         // Fallback: Default branded OG image
-        $defaultImage = public_path('images/og-brnoakce.jpg');
+        $defaultImage = public_path('images/og-unihubbrno.jpg');
         return response()->file($defaultImage, [
             'Content-Type' => 'image/jpeg',
             'Cache-Control' => 'public, max-age=86400',

@@ -41,10 +41,10 @@ def render_html(title: str, uni: str, category: str, date_str: str, location: st
   }}
   .bg-glow {{
     position: absolute;
-    width: 550px;
-    height: 550px;
-    background: #4f46e5;
-    opacity: 0.16;
+    width: 600px;
+    height: 600px;
+    background: #3a7592;
+    opacity: 0.22;
     filter: blur(140px);
     border-radius: 50%;
     top: -120px;
@@ -59,35 +59,25 @@ def render_html(title: str, uni: str, category: str, date_str: str, location: st
   .brand {{
     display: flex;
     align-items: center;
-    gap: 14px;
-  }}
-  .logo-icon {{
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    background: #4f46e5;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.5);
+    gap: 12px;
   }}
   .brand-text {{
-    font-size: 26px;
+    font-size: 30px;
     font-weight: 900;
     letter-spacing: -0.03em;
     color: #ffffff;
   }}
-  .brand-highlight {{ color: #818cf8; }}
+  .brand-highlight {{ color: #5ca4c7; }}
   .student-badge {{
-    padding: 3px 10px;
+    padding: 4px 12px;
     border-radius: 6px;
     font-size: 11px;
     font-weight: 900;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #818cf8;
-    background: rgba(99, 102, 241, 0.15);
-    border: 1px solid rgba(129, 140, 248, 0.3);
+    color: #93c8e2;
+    background: rgba(58, 117, 146, 0.22);
+    border: 1px solid rgba(92, 164, 199, 0.35);
     margin-left: 10px;
   }}
   .badge-row {{
@@ -180,14 +170,9 @@ def render_html(title: str, uni: str, category: str, date_str: str, location: st
 
   <div class="top-bar">
     <div class="brand">
-      <div class="logo-icon">
-        <svg style="width: 24px; height: 24px; color: white;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-        </svg>
-      </div>
       <div style="display: flex; align-items: center;">
-        <span class="brand-text">AKCE<span class="brand-highlight">BRNO</span></span>
-        <span class="student-badge">Student</span>
+        <span class="brand-text"><span class="brand-highlight">unihub</span>Brno</span>
+        <span class="student-badge">Student &amp; Life</span>
       </div>
     </div>
     <div class="badge-row">
@@ -201,13 +186,13 @@ def render_html(title: str, uni: str, category: str, date_str: str, location: st
     <h1>{html.escape(title)}</h1>
     <div class="meta-pills">
       <div class="meta-item">
-        <svg style="width: 20px; height: 20px; color: #818cf8;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg style="width: 20px; height: 20px; color: #5ca4c7;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
         </svg>
         <span>{html.escape(date_str or 'Termín upřesněn')}</span>
       </div>
       <div class="meta-item">
-        <svg style="width: 20px; height: 20px; color: #818cf8;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg style="width: 20px; height: 20px; color: #5ca4c7;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
         </svg>
@@ -217,8 +202,8 @@ def render_html(title: str, uni: str, category: str, date_str: str, location: st
   </div>
 
   <div class="footer-bar">
-    <span>Studentský kalendář pro Brno</span>
-    <span style="color: #cbd5e1;">brnoakce.tadeaskozub.com</span>
+    <span>Studentský a městský život v Brně</span>
+    <span style="color: #cbd5e1;">unihubbrno.tadeaskozub.com</span>
   </div>
 </body>
 </html>
@@ -249,7 +234,15 @@ async def main():
     )
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch()
+        try:
+            browser = await p.chromium.launch()
+        except Exception:
+            import glob
+            candidates = sorted(glob.glob("/root/.cache/ms-playwright/chromium*/chrome*/chrome*"), reverse=True)
+            exe = next((c for c in candidates if os.path.isfile(c) and os.access(c, os.X_OK)), None)
+            if not exe:
+                raise
+            browser = await p.chromium.launch(executable_path=exe)
         page = await browser.new_page(viewport={"width": 1200, "height": 630})
         await page.set_content(rendered)
         await page.screenshot(path=args.output, type="jpeg", quality=92)
