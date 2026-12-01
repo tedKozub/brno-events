@@ -16,7 +16,7 @@ class StudyBrnoRebrandTest extends TestCase
 
     public function test_main_livebrno_host_renders_studybrno_livebrno_branding(): void
     {
-        $response = $this->get('http://livebrno.tadeaskozub.com/');
+        $response = $this->get('http://unihubbrno.tadeaskozub.com/');
 
         $response->assertStatus(200);
         $response->assertSee('unihubBrno');
@@ -28,7 +28,7 @@ class StudyBrnoRebrandTest extends TestCase
 
     public function test_navbar_has_no_calendar_icon(): void
     {
-        $response = $this->get('http://livebrno.tadeaskozub.com/');
+        $response = $this->get('http://unihubbrno.tadeaskozub.com/');
 
         $response->assertStatus(200);
         // Ensure calendar SVG icon in logo box was removed
@@ -37,7 +37,7 @@ class StudyBrnoRebrandTest extends TestCase
 
     public function test_sslip_io_subdomains_render_studybrno_livebrno_branding(): void
     {
-        $response = $this->get('http://livebrno.116.203.250.252.sslip.io/');
+        $response = $this->get('http://unihubbrno.116.203.250.252.sslip.io/');
 
         $response->assertStatus(200);
         $response->assertSee('unihubBrno');
@@ -45,7 +45,7 @@ class StudyBrnoRebrandTest extends TestCase
 
     public function test_places_page_renders_dynamic_title_for_studybrno(): void
     {
-        $response = $this->get('http://livebrno.tadeaskozub.com/mista');
+        $response = $this->get('http://unihubbrno.tadeaskozub.com/mista');
 
         $response->assertStatus(200);
         $response->assertSee('<title>Mapa studentských míst v Brně | unihubBrno</title>', false);
@@ -84,7 +84,7 @@ class StudyBrnoRebrandTest extends TestCase
             'description' => 'Test event description',
         ]);
 
-        $studyResponse = $this->get('http://livebrno.tadeaskozub.com/akce/' . $event->slug);
+        $studyResponse = $this->get('http://unihubbrno.tadeaskozub.com/akce/' . $event->slug);
 
         $studyResponse->assertStatus(200);
         $studyResponse->assertSee('<title>Velká Studentská Párty • unihubBrno</title>', false);
@@ -92,7 +92,7 @@ class StudyBrnoRebrandTest extends TestCase
 
     public function test_dynamic_manifest_json_for_livebrno(): void
     {
-        $studyResponse = $this->get('http://livebrno.tadeaskozub.com/manifest.json');
+        $studyResponse = $this->get('http://unihubbrno.tadeaskozub.com/manifest.json');
 
         $studyResponse->assertStatus(200);
         $studyResponse->assertJsonFragment([

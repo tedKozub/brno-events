@@ -398,7 +398,7 @@ class VenueResolverService
             }
 
             $response = Http::withHeaders([
-                'User-Agent' => 'BrnoEventsBot/1.0 (admin@livebrno.tadeaskozub.com)',
+                'User-Agent' => 'UniHubBrnoBot/1.0 (admin@unihubbrno.tadeaskozub.com)',
                 'Accept' => 'application/json',
             ])->timeout(8)->get('https://nominatim.openstreetmap.org/search', [
                 'q' => $cleanQuery,
