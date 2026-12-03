@@ -135,4 +135,46 @@ class EventBoardTest extends TestCase
         $component->call('setDateFilter', 'today');
         $this->assertEquals(12, $component->get('perPage'));
     }
+
+    public function test_calendar_view_mode_displays_and_filters_events_by_day(): void
+    {
+        $category = Category::first();
+        $org = \App\Models\Organization::first();
+        $targetDate = now()->addDays(5)->setTime(18, 0);
+
+        $freeEvent = Event::create([
+            'title' => 'Kalendářní Test Zdarma',
+            'slug' => 'kalendarni-test-zdarma-' . uniqid(),
+            'starts_at' => $targetDate,
+            'status' => 'published',
+            'price_type' => 'free',
+            'category_id' => $category?->id,
+            'organization_id' => $org?->id,
+            'location_name' => 'Brno',
+        ]);
+
+        $paidEvent = Event::create([
+            'title' => 'Kalendářní Test Placený',
+            'slug' => 'kalendarni-test-placeny-' . uniqid(),
+            'starts_at' => $targetDate->copy()->addHours(2),
+            'status' => 'published',
+            'price_type' => 'paid',
+            'price_amount' => 200,
+            'category_id' => $category?->id,
+            'organization_id' => $org?->id,
+            'location_name' => 'Brno',
+        ]);
+
+        $component = Livewire::test(\App\Livewire\EventBoard::class)
+            ->call('setViewMode', 'calendar')
+            ->assertSet('viewMode', 'calendar')
+            ->call('selectCalendarDate', $targetDate->format('Y-m-d'))
+            ->assertSee($freeEvent->title)
+            ->assertSee($paidEvent->title);
+
+        // Toggle free-only filter inside calendar mode
+        $component->call('toggleFree')
+            ->assertSee($freeEvent->title)
+            ->assertDontSee($paidEvent->title);
+    }
 }

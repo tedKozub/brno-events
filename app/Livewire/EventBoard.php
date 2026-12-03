@@ -16,7 +16,9 @@ class EventBoard extends Component
     public string $selectedCategory = '';
     public string $selectedUniversity = '';
     public bool $onlyFree = false;
-    public string $viewMode = 'cards'; // cards, map
+    public string $viewMode = 'cards'; // cards, calendar, map
+    public string $calendarMonth = ''; // YYYY-MM
+    public string $selectedDate = '';  // YYYY-MM-DD
     public ?int $selectedEventId = null;
     public array $mapMarkers = [];
     public int $perPage = 12;
@@ -28,10 +30,18 @@ class EventBoard extends Component
         'selectedUniversity' => ['except' => ''],
         'onlyFree' => ['except' => false],
         'viewMode' => ['except' => 'cards'],
+        'calendarMonth' => ['except' => ''],
+        'selectedDate' => ['except' => ''],
     ];
 
     public function mount(): void
     {
+        if (empty($this->calendarMonth) || !preg_match('/^\d{4}-\d{2}$/', $this->calendarMonth)) {
+            $this->calendarMonth = Carbon::today()->format('Y-m');
+        }
+        if (empty($this->selectedDate) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $this->selectedDate)) {
+            $this->selectedDate = Carbon::today()->format('Y-m-d');
+        }
         app(\App\Services\AnalyticsService::class)->trackPageView('/');
     }
 
@@ -74,9 +84,59 @@ class EventBoard extends Component
 
     public function setViewMode(string $mode): void
     {
+        if (!in_array($mode, ['cards', 'calendar', 'map'], true)) {
+            $mode = 'cards';
+        }
         $this->viewMode = $mode;
         if ($mode === 'map') {
             $this->dispatch('initMap');
+        }
+        if ($mode === 'calendar') {
+            if (empty($this->calendarMonth)) {
+                $this->calendarMonth = Carbon::today()->format('Y-m');
+            }
+            if (empty($this->selectedDate)) {
+                $this->selectedDate = Carbon::today()->format('Y-m-d');
+            }
+        }
+    }
+
+    public function previousCalendarMonth(): void
+    {
+        $current = Carbon::createFromFormat('Y-m-d', $this->calendarMonth . '-01')->subMonth();
+        $this->calendarMonth = $current->format('Y-m');
+        $this->selectedDate = $current->isSameMonth(Carbon::today())
+            ? Carbon::today()->format('Y-m-d')
+            : $current->startOfMonth()->format('Y-m-d');
+    }
+
+    public function nextCalendarMonth(): void
+    {
+        $current = Carbon::createFromFormat('Y-m-d', $this->calendarMonth . '-01')->addMonth();
+        $this->calendarMonth = $current->format('Y-m');
+        $this->selectedDate = $current->isSameMonth(Carbon::today())
+            ? Carbon::today()->format('Y-m-d')
+            : $current->startOfMonth()->format('Y-m-d');
+    }
+
+    public function goToTodayCalendar(): void
+    {
+        $today = Carbon::today();
+        $this->calendarMonth = $today->format('Y-m');
+        $this->selectedDate = $today->format('Y-m-d');
+    }
+
+    public function selectCalendarDate(string $date): void
+    {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            return;
+        }
+        try {
+            $parsed = Carbon::createFromFormat('Y-m-d', $date);
+            $this->selectedDate = $parsed->format('Y-m-d');
+            $this->calendarMonth = $parsed->format('Y-m');
+        } catch (\Throwable $e) {
+            return;
         }
     }
 
@@ -382,6 +442,96 @@ class EventBoard extends Component
         $paginatedEvents = $events->take($this->perPage);
         $hasMore = $totalFilteredCount > $this->perPage;
 
+        // Data pro kalendářní pohled (počítáme POUZE v režimu kalendáře)
+        $calendarDays = [];
+        $calendarMonthLabel = '';
+        $selectedDayLabel = '';
+        $selectedDayEvents = collect();
+
+        if ($this->viewMode === 'calendar') {
+            $monthStart = Carbon::createFromFormat('Y-m-d', ($this->calendarMonth ?: Carbon::today()->format('Y-m')) . '-01')->startOfDay();
+            $monthEnd = $monthStart->copy()->endOfMonth()->endOfDay();
+            $gridStart = $monthStart->copy()->startOfWeek(Carbon::MONDAY)->startOfDay();
+            $gridEnd = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY)->endOfDay();
+
+            $calendarMonthLabel = mb_convert_case($monthStart->translatedFormat('F Y'), MB_CASE_TITLE, 'UTF-8');
+
+            $selectedCarbon = Carbon::createFromFormat('Y-m-d', $this->selectedDate ?: Carbon::today()->format('Y-m-d'));
+            $selectedDayLabel = $selectedCarbon->translatedFormat('l j. F Y');
+
+            $calQuery = Event::with(['organization', 'venue', 'category'])
+                ->published()
+                ->where(function (Builder $q) use ($gridStart, $gridEnd) {
+                    $q->whereBetween('starts_at', [$gridStart, $gridEnd])
+                      ->orWhere(function (Builder $q2) use ($gridStart, $gridEnd) {
+                          $q2->where('starts_at', '<=', $gridEnd)
+                             ->whereNotNull('ends_at')
+                             ->where('ends_at', '>=', $gridStart);
+                      });
+                });
+
+            if (!empty($this->selectedUniversity)) {
+                $orgIds = Organization::where('university', $this->selectedUniversity)->pluck('id');
+                $calQuery->whereIn('organization_id', $orgIds);
+            }
+            if ($this->onlyFree) {
+                $calQuery->where('price_type', 'free');
+            }
+            if (!empty($this->selectedCategory)) {
+                $catId = Category::where('slug', $this->selectedCategory)->value('id');
+                if ($catId) {
+                    $calQuery->where('category_id', $catId);
+                }
+            }
+            if (!empty($this->search)) {
+                $term = '%' . trim($this->search) . '%';
+                $calQuery->where(function (Builder $q) use ($term) {
+                    $q->where('title', 'like', $term)
+                      ->orWhere('short_description', 'like', $term)
+                      ->orWhere('description', 'like', $term)
+                      ->orWhere('location_name', 'like', $term);
+                });
+            }
+
+            $calEvents = $calQuery->orderBy('starts_at', 'asc')->get();
+
+            $eventsByDay = [];
+            foreach ($calEvents as $ev) {
+                $evStartDay = $ev->starts_at->copy()->startOfDay();
+                $evEndDay = ($ev->ends_at && $ev->ends_at->gte($ev->starts_at))
+                    ? $ev->ends_at->copy()->startOfDay()
+                    : $evStartDay->copy();
+
+                $cursor = $evStartDay->lt($gridStart) ? $gridStart->copy() : $evStartDay->copy();
+                $limitDay = $evEndDay->gt($gridEnd) ? $gridEnd->copy()->startOfDay() : $evEndDay;
+
+                while ($cursor->lte($limitDay)) {
+                    $key = $cursor->format('Y-m-d');
+                    $eventsByDay[$key][] = $ev;
+                    $cursor->addDay();
+                }
+            }
+
+            $todayStr = Carbon::today()->format('Y-m-d');
+            $dayCursor = $gridStart->copy();
+            while ($dayCursor->lte($gridEnd)) {
+                $key = $dayCursor->format('Y-m-d');
+                $dayList = $eventsByDay[$key] ?? [];
+                $calendarDays[] = [
+                    'date' => $key,
+                    'day' => $dayCursor->day,
+                    'isCurrentMonth' => $dayCursor->month === $monthStart->month,
+                    'isToday' => $key === $todayStr,
+                    'isSelected' => $key === $this->selectedDate,
+                    'count' => count($dayList),
+                    'previewTitles' => array_map(fn ($item) => $item->title, array_slice($dayList, 0, 2)),
+                ];
+                $dayCursor->addDay();
+            }
+
+            $selectedDayEvents = collect($eventsByDay[$this->selectedDate] ?? []);
+        }
+
         return view('livewire.event-board', [
             'events' => $paginatedEvents,
             'ongoingEvents' => $ongoingEvents,
@@ -392,6 +542,10 @@ class EventBoard extends Component
             'mapMarkers' => $this->mapMarkers,
             'selectedEvent' => $selectedEvent,
             'totalUpcomingCount' => Event::published()->upcoming()->count(),
+            'calendarDays' => $calendarDays,
+            'calendarMonthLabel' => $calendarMonthLabel,
+            'selectedDayLabel' => $selectedDayLabel,
+            'selectedDayEvents' => $selectedDayEvents,
         ])->layout('components.layouts.app', [
             'title' => \App\Helpers\BrandHelper::metaTitle(),
             'description' => \App\Helpers\BrandHelper::metaDescription(),

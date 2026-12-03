@@ -120,7 +120,7 @@
                         @endif
                     </div>
 
-                    {{-- Přepínač pohledů: Karty vs Mapa --}}
+                    {{-- Přepínač pohledů: Přehled vs Kalendář vs Mapa --}}
                     <div class="join bg-base-200 p-0.5 sm:p-1 rounded-xl border border-base-300 w-full sm:w-auto shrink-0">
                         <button
                             wire:click="setViewMode('cards')"
@@ -130,6 +130,15 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
                             </svg>
                             <span>Přehled</span>
+                        </button>
+                        <button
+                            wire:click="setViewMode('calendar')"
+                            class="btn btn-xs sm:btn-sm join-item flex-1 sm:flex-initial gap-1.5 font-bold text-xs {{ $viewMode === 'calendar' ? 'btn-primary' : 'btn-ghost text-base-content/70' }}"
+                        >
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <span>Kalendář</span>
                         </button>
                         <button
                             wire:click="setViewMode('map')"
@@ -143,7 +152,8 @@
                     </div>
                 </div>
 
-                {{-- 2. Časové filtry (Bez víkendu – studenti přes víkend akce nemají!) --}}
+                {{-- 2. Časové filtry (v režimu Kalendář skryto – den se vybírá přímo v kalendáři) --}}
+                @if($viewMode !== 'calendar')
                 <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 scrollbar-none">
                     <span class="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-400 pr-1 shrink-0">Kdy:</span>
                     @php
@@ -164,6 +174,7 @@
                         </button>
                     @endforeach
                 </div>
+                @endif
 
                 {{-- 3. Univerzity a Vstupné --}}
                 <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-base-200">
@@ -248,6 +259,163 @@
                 </button>
             @endif
         </div>
+
+        {{-- ZOBRAZENÍ: KALENDÁŘ --}}
+        @if($viewMode === 'calendar')
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+                {{-- Levý sloupec: Měsíční mřížka --}}
+                <div class="lg:col-span-7 xl:col-span-8 card bg-base-100 shadow-sm border border-base-300 overflow-hidden">
+                    <div class="card-body p-3.5 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-base sm:text-lg font-black tracking-tight text-base-content">
+                                {{ $calendarMonthLabel }}
+                            </h2>
+                            <div class="join bg-base-200 p-0.5 rounded-xl border border-base-300">
+                                <button
+                                    type="button"
+                                    wire:click="previousCalendarMonth"
+                                    class="btn btn-xs sm:btn-sm btn-ghost join-item font-bold"
+                                    aria-label="Předchozí měsíc"
+                                >
+                                    &larr;
+                                </button>
+                                <button
+                                    type="button"
+                                    wire:click="goToTodayCalendar"
+                                    class="btn btn-xs sm:btn-sm btn-ghost join-item font-bold text-xs px-3"
+                                >
+                                    Dnes
+                                </button>
+                                <button
+                                    type="button"
+                                    wire:click="nextCalendarMonth"
+                                    class="btn btn-xs sm:btn-sm btn-ghost join-item font-bold"
+                                    aria-label="Další měsíc"
+                                >
+                                    &rarr;
+                                </button>
+                            </div>
+                        </div>
+
+                        {{-- Hlavička dnů v týdnu --}}
+                        <div class="grid grid-cols-7 gap-1 sm:gap-1.5 text-center">
+                            @foreach(['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'] as $dayName)
+                                <div class="text-[11px] font-black uppercase tracking-wider text-base-content/50 py-1">
+                                    {{ $dayName }}
+                                </div>
+                            @endforeach
+                        </div>
+
+                        {{-- Buňky dnů --}}
+                        <div class="grid grid-cols-7 gap-1 sm:gap-1.5">
+                            @foreach($calendarDays as $cell)
+                                <button
+                                    type="button"
+                                    wire:click="selectCalendarDate('{{ $cell['date'] }}')"
+                                    class="group relative flex flex-col items-start justify-between p-1.5 sm:p-2 min-h-[58px] sm:min-h-[82px] rounded-xl border text-left transition-all cursor-pointer {{ $cell['isSelected'] ? 'bg-primary text-primary-content border-primary shadow-sm' : ($cell['isCurrentMonth'] ? 'bg-base-100 hover:bg-base-200 border-base-300 text-base-content' : 'bg-base-200/40 hover:bg-base-200 border-base-300/60 text-base-content/40') }} {{ $cell['isToday'] && !$cell['isSelected'] ? 'ring-2 ring-primary/70' : '' }}"
+                                >
+                                    <div class="w-full flex items-center justify-between gap-1">
+                                        <span class="text-xs sm:text-sm font-black leading-none">
+                                            {{ $cell['day'] }}
+                                        </span>
+                                        @if($cell['count'] >= 2)
+                                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black leading-none {{ $cell['isSelected'] ? 'bg-primary-content/20 text-primary-content' : 'bg-primary/15 text-primary' }}">
+                                                {{ $cell['count'] }}
+                                            </span>
+                                        @elseif($cell['count'] === 1)
+                                            <span class="w-1.5 h-1.5 rounded-full {{ $cell['isSelected'] ? 'bg-primary-content' : 'bg-primary' }}"></span>
+                                        @endif
+                                    </div>
+
+                                    @if(!empty($cell['previewTitles']))
+                                        <div class="hidden sm:flex flex-col gap-0.5 w-full mt-1 overflow-hidden">
+                                            @foreach($cell['previewTitles'] as $previewTitle)
+                                                <span class="text-[10px] leading-tight font-semibold truncate w-full {{ $cell['isSelected'] ? 'text-primary-content/90' : 'text-base-content/75' }}">
+                                                    {{ $previewTitle }}
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Pravý sloupec: Akce vybraného dne --}}
+                <div class="lg:col-span-5 xl:col-span-4 card bg-base-100 shadow-sm border border-base-300 overflow-hidden">
+                    <div class="card-body p-4 sm:p-5 space-y-4">
+                        <div class="flex items-start justify-between gap-2 pb-3 border-b border-base-200">
+                            <div>
+                                <div class="text-[11px] font-black uppercase tracking-wider text-primary">
+                                    Vybraný den
+                                </div>
+                                <h3 class="text-base sm:text-lg font-black text-base-content capitalize">
+                                    {{ $selectedDayLabel }}
+                                </h3>
+                            </div>
+                            <span class="text-xs font-bold text-base-content/60 shrink-0 pt-1">
+                                {{ $selectedDayEvents->count() }} {{ $selectedDayEvents->count() === 1 ? 'akce' : ($selectedDayEvents->count() >= 2 && $selectedDayEvents->count() <= 4 ? 'akce' : 'akcí') }}
+                            </span>
+                        </div>
+
+                        @if($selectedDayEvents->isEmpty())
+                            <div class="py-8 text-center space-y-2">
+                                <p class="text-sm font-bold text-base-content/70">
+                                    Na tento den nejsou žádné akce odpovídající filtrům.
+                                </p>
+                                <p class="text-xs text-base-content/50">
+                                    Vyberte jiný den označený v kalendáři nebo upravte filtry výše.
+                                </p>
+                                @if(!empty($search) || !empty($selectedCategory) || !empty($selectedUniversity) || $onlyFree)
+                                    <button
+                                        type="button"
+                                        wire:click="resetFilters"
+                                        class="btn btn-xs btn-outline mt-2 font-bold"
+                                    >
+                                        Zrušit filtry
+                                    </button>
+                                @endif
+                            </div>
+                        @else
+                            <div class="space-y-3 max-h-[540px] overflow-y-auto pr-0.5">
+                                @foreach($selectedDayEvents as $calEvent)
+                                    <article class="p-3 rounded-xl bg-base-200/60 hover:bg-base-200 border border-base-300 transition-colors space-y-1.5">
+                                        <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+                                            <span class="text-primary">
+                                                {{ $calEvent->is_all_day ? 'Celý den' : $calEvent->starts_at->format('H:i') }}@if(!$calEvent->is_all_day && $calEvent->ends_at && $calEvent->ends_at->isSameDay($calEvent->starts_at)) – {{ $calEvent->ends_at->format('H:i') }}@endif
+                                            </span>
+                                            <span class="text-base-content/60 truncate">
+                                                {{ $calEvent->category?->name ?? 'Akce' }} • {{ $calEvent->formatted_price }}
+                                            </span>
+                                        </div>
+
+                                        <a
+                                            href="{{ route('event.detail', $calEvent->slug) }}"
+                                            class="block text-sm font-black text-base-content hover:text-primary transition-colors leading-snug"
+                                        >
+                                            {{ $calEvent->title }}
+                                        </a>
+
+                                        <div class="flex items-center justify-between gap-2 pt-1 text-xs text-base-content/70">
+                                            <span class="truncate">
+                                                {{ $calEvent->location_display ?: 'Brno' }}
+                                            </span>
+                                            <a
+                                                href="{{ route('event.detail', $calEvent->slug) }}"
+                                                class="text-primary font-bold hover:underline shrink-0"
+                                            >
+                                                Detail &rarr;
+                                            </a>
+                                        </div>
+                                    </article>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </section>
+        @endif
 
         {{-- ZOBRAZENÍ: MAPA BRNA --}}
         @if($viewMode === 'map')
