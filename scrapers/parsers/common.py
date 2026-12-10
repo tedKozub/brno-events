@@ -682,3 +682,23 @@ def is_outside_brno(location_str: str = "", text: str = "") -> bool:
             return True
 
     return False
+
+
+async def launch_chromium_resilient(playwright_instance, **launch_kwargs):
+    """
+    Launches Playwright Chromium with automatic fallback to any installed
+    chromium/chrome-headless-shell binary in ms-playwright cache if versions drift.
+    """
+    try:
+        return await playwright_instance.chromium.launch(**launch_kwargs)
+    except Exception:
+        import glob
+        import os
+        candidates = sorted(
+            glob.glob("/root/.cache/ms-playwright/chromium*/chrome*/chrome*"),
+            reverse=True,
+        )
+        exe = next((c for c in candidates if os.path.isfile(c) and os.access(c, os.X_OK)), None)
+        if not exe:
+            raise
+        return await playwright_instance.chromium.launch(executable_path=exe, **launch_kwargs)

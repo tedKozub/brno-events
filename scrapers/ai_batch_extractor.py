@@ -123,7 +123,7 @@ def build_batch_prompt(cards: List[Dict[str, Any]], university: str = "") -> str
 def run_agy_batch(
     cards: List[Dict[str, Any]],
     university: str = "",
-    model: str = "gemini-3.8-flash-low",
+    model: str = "Gemini 4 Carbon (Low)",
     timeout_sec: int = 60
 ) -> Optional[List[Dict[str, Any]]]:
     """Runs agy CLI non-interactively with JSON schema enforcement."""

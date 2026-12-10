@@ -582,7 +582,7 @@ class ScrapeEventsCommand extends Command
             'biochemický seminář', 'vyšetření ejakulátu', 'veterinární chirurgie', 'veterinární gynekologie',
             'reprodukce zvířat', 'inseminace', 'simulation-based education', 'mezioborová péče',
             'sluchovou vadou', 'od diagnostiky po', 'ekonometrie v systému r', 'statistické modelování',
-            'chirurgický kurz', 'anesteziologie', 'farmakologie',
+            'chirurgický kurz', 'anesteziologie', 'farmakologie', 'course of debriefing', 'advanced course of',
         ];
 
         foreach ($articlePhrases as $phrase) {

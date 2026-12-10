@@ -295,7 +295,8 @@ async def parse_facebook_events_async(
     events: List[Dict[str, Any]] = []
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
+        from parsers.common import launch_chromium_resilient
+        browser = await launch_chromium_resilient(p, headless=True)
         context = await browser.new_context(
             user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
             viewport={"width": 1280, "height": 800},

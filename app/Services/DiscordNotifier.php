@@ -123,10 +123,10 @@ class DiscordNotifier
 
         $color = $hasErrors ? 0xE02424 : ($imported > 0 ? 0x10B981 : 0x3B82F6);
         $title = $hasErrors
-            ? '[Chyba] BrnoAkce Scraping: Dokončeno s chybami'
-            : ($imported > 0 ? "[Import] BrnoAkce Scraping: {$imported} nových akcí ke schválení" : '[Info] BrnoAkce Scraping: Žádné nové akce');
+            ? '[Chyba] unihubBrno Scraping: Dokončeno s chybami'
+            : ($imported > 0 ? "[Import] unihubBrno Scraping: {$imported} nových akcí ke schválení" : '[Info] unihubBrno Scraping: Žádné nové akce');
 
-        $adminUrl = config('app.url', 'https://brnoakce.tadeaskozub.com') . '/admin/events';
+        $adminUrl = config('app.url', 'https://unihubbrno.tadeaskozub.com') . '/admin/events';
 
         $description = sprintf(
             "**Statistika běhu:**\n• Zpracováno zdrojů: **%d**\n• Nově vloženo (ke schválení): **%d**\n• Přeskočeno (již v DB): **%d**\n• Chybné zdroje: **%d**\n\n[Přejít do Administrace pro schválení](%s)",
@@ -197,7 +197,7 @@ class DiscordNotifier
                     'color' => $color,
                     'fields' => $fields,
                     'footer' => [
-                        'text' => 'BrnoAkce Autonomní Scraper System',
+                        'text' => 'unihubBrno Autonomní Scraper System',
                     ],
                     'timestamp' => now()->toIso8601String(),
                 ],

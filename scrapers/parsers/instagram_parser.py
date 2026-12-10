@@ -236,7 +236,7 @@ AGY_VISION_SCHEMA = {
 def extract_with_agy_vision(
     image_path: str,
     caption: str,
-    model: str = "gemini-3.8-flash-low",
+    model: str = "Gemini 4 Carbon (Low)",
     timeout_sec: int = 30,
 ) -> Optional[Dict[str, Any]]:
     """Uses local agy CLI (Gemini Flash Low) to extract structured event details from poster image + caption."""
@@ -407,7 +407,8 @@ async def scrape_instagram_profile_async(
     events = []
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
+        from parsers.common import launch_chromium_resilient
+        browser = await launch_chromium_resilient(p, headless=True)
         page = await browser.new_page(
             viewport={"width": 800, "height": 1200},
             user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
