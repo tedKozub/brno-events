@@ -3,7 +3,7 @@
 Aggregator, search engine, and interactive directory of university and student events, venues, and study spaces in Brno, Czech Republic.
 
 <p align="center">
-  <a href="https://github.com/tedKozub/brno-events/releases"><img src="https://img.shields.io/badge/Release-v2.2.0-007ACC?style=for-the-badge" alt="Release v2.2.0" /></a>
+  <a href="https://github.com/tedKozub/brno-events/releases"><img src="https://img.shields.io/badge/Release-v2.3.0-007ACC?style=for-the-badge" alt="Release v2.3.0" /></a>
   <a href="https://php.net"><img src="https://img.shields.io/badge/PHP-8.4-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.4" /></a>
   <a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 12" /></a>
   <a href="https://livewire.laravel.com"><img src="https://img.shields.io/badge/Livewire-3.x-FB70A9?style=for-the-badge&logo=livewire&logoColor=white" alt="Livewire 3" /></a>
